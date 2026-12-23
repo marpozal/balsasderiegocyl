@@ -51,7 +51,9 @@ label.l,.lb{display:block;font-size:13px;font-weight:600;color:var(--mute);margi
 #map{height:clamp(420px,62vh,640px);flex:1;background:#DCE4DE;border-radius:6px;font:inherit;z-index:1}
 .bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between}.chip i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px}.chip[aria-pressed=true] i{box-shadow:0 0 0 2px var(--bg)}
 .leaflet-tooltip{font:14px/1.4 "Source Sans 3",sans-serif;background:var(--paper);border:1px solid var(--line);color:var(--ink);max-width:260px;white-space:normal;width:max-content}.leaflet-tooltip b{font:600 16px Fraunces,serif;display:block}
-.pvn{background:none;border:0;box-shadow:none;font:600 13px "Source Sans 3",sans-serif;color:#5D6A62;pointer-events:none}.foto .pvn{color:#fff;text-shadow:0 0 3px #000,0 0 5px #000}
+.pvn{background:none;border:0;box-shadow:none;font:600 13px "Source Sans 3",sans-serif;color:#5D6A62;pointer-events:none}.foto .pvn{color:#fff;text-shadow:0 0 3px #000,0 0 5px #000}.topo .pvn{display:none}
+/* Solapa las piezas del mapa un píxel: sin esto se ven líneas finas entre ellas en pantallas con escala */
+@media(min-resolution:1.01dppx){#map img.leaflet-tile{width:257px!important;height:257px!important;mix-blend-mode:normal}}
 .leaflet-container a{color:var(--agua)}.leaflet-bar a{width:40px!important;height:40px!important;line-height:40px!important}
 @media(max-width:1000px){.hero{grid-template-columns:minmax(0,1fr)}#map{height:min(64vh,94vw);flex:none}}@media(max-width:560px){.pvn{font-size:11px!important}}
 </style>
@@ -77,7 +79,7 @@ label.l,.lb{display:block;font-size:13px;font-weight:600;color:var(--mute);margi
     <div class="bar"><div class="chips" id="gchips" role="group" aria-label="Tipo de infraestructura"></div></div>
     <div id="map" role="region" aria-label="Mapa de presas, balsas y azudes. La tabla de abajo contiene los mismos datos."></div>
     <div class="bar"><div class="chips" id="bases" role="group" aria-label="Fondo del mapa"></div><button class="btn" id="todo">Ver todo el mapa</button></div>
-    <figcaption class="mute" id="cap">El tamaño del círculo indica la capacidad; hueco, capacidad sin dato. Pulsa uno para abrir su ficha.</figcaption>
+    <figcaption class="mute" id="cap" aria-live="polite">El tamaño del círculo indica la capacidad; hueco, capacidad sin dato. Pulsa uno para abrir su ficha.</figcaption>
   </figure>
 </section>
 
@@ -225,13 +227,21 @@ const tierra=L.layerGroup().addTo(map),nombres=L.layerGroup().addTo(map),lindes=
 const rel=d=>[...d.matchAll(/M([^l]+)l([^z]*)z/g)].map(m=>{let[x,y]=m[1].split(',').map(Number);const r=[ll(x,y)];for(const q of m[2].split(' ')){const[a,b]=q.split(',').map(Number);x+=a;y+=b;r.push(ll(x,y))}return r});
 const wmts=(s,l,a)=>L.tileLayer(`https://www.ign.es/wmts/${s}?layer=${l}&style=default&tilematrixset=GoogleMapsCompatible&Service=WMTS&Request=GetTile&Version=1.0.0&Format=image/jpeg&TileMatrix={z}&TileCol={x}&TileRow={y}`,{maxZoom:18,attribution:a});
 const BASE={dibujo:['Dibujo',null],sat:['Satélite',wmts('pnoa-ma','OI.OrthoimageCoverage','PNOA © Instituto Geográfico Nacional')],topo:['Topográfico',wmts('mapa-raster','MTN','MTN © Instituto Geográfico Nacional')]};
-const zr=L.tileLayer.wms('https://servicios.itacyl.es/arcgis/services/inforiego/otras_capas/MapServer/WMSServer',{layers:'2',styles:'',format:'image/png',transparent:true,version:'1.1.1',crs:L.CRS.EPSG4326,opacity:.45,pane:'zr',attribution:'Zonas regables: ITACyL'});
-let base='dibujo',fallos=0,poly=[];
-for(const k of['sat','topo'])BASE[k][1].on('tileerror',()=>{if(++fallos==6)$('cap').textContent='El servidor del IGN no responde ahora mismo. Vuelve a «Dibujo» o inténtalo más tarde.'});
+const zr=L.tileLayer.wms('https://servicios.itacyl.es/arcgis/services/inforiego/otras_capas/MapServer/WMSServer',{layers:'2',styles:'',format:'image/png',transparent:true,version:'1.1.1',crs:L.CRS.EPSG4326,opacity:.6,pane:'zr',attribution:'Zonas regables: ITACyL'});
+let base='dibujo',fallos=0,poly=[],zrE='',zrT;
+const CAP=$('cap').textContent;
+function leyenda(){ const t=[fallos>5?'El servidor del IGN no responde ahora mismo. Vuelve a «Dibujo» o inténtalo más tarde.':CAP];
+  if(PREV)t.push('El satélite, el topográfico y las zonas regables solo funcionan en la web publicada, no en esta vista previa.');
+  if(map.hasLayer(zr))t.push({carga:'Cargando las zonas regables de ITACyL; la primera vez puede tardar unos segundos.',falla:'El servidor de ITACyL no responde ahora mismo: faltan zonas regables.'}[zrE]||'En verde, las zonas regables según ITACyL.');
+  const x=t.join(' ');if($('cap').textContent!=x)$('cap').textContent=x }
+for(const k of['sat','topo'])BASE[k][1].on('tileerror',()=>{if(++fallos==6)leyenda()});
+// El servidor de ITACyL tarda en la primera petición: se avisa de la espera y de los fallos
+let zrF=0;
+zr.on('loading',()=>{zrF=0;clearTimeout(zrT);zrT=setTimeout(()=>{zrE='carga';leyenda()},700)}).on('tileerror',()=>zrF++).on('load',()=>{clearTimeout(zrT);zrE=zrF?'falla':'';leyenda()}).on('remove',()=>{clearTimeout(zrT);zrE='';leyenda()});
 function pinta(){ $('bases').innerHTML=Object.keys(BASE).map(k=>`<button class="chip" data-b="${k}" aria-pressed="${k==base}" ${PREV&&k!='dibujo'?'disabled':''}>${BASE[k][0]}</button>`).join('')+`<button class="chip" data-zr aria-pressed="${map.hasLayer(zr)}" ${PREV?'disabled':''}>Zonas regables</button>`;
   poly.forEach(p=>p.setStyle({fillOpacity:base=='dibujo'?1:0,color:base=='dibujo'?'#8E9C92':'#FBF8F0',weight:base=='dibujo'?1.2:2})) }
-function fondo(k){ if(PREV)k='dibujo'; if(BASE[base][1])map.removeLayer(BASE[base][1]); base=k;fallos=0; map.options.zoomSnap=BASE[k][1]?1:.25; if(BASE[k][1]){BASE[k][1].addTo(map);if(map.getZoom()%1)map.setZoom(Math.round(map.getZoom()),{animate:false})} $('map').classList.toggle('foto',k=='sat'); if(!movido)entero(); pinta() }
-$('bases').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.b)fondo(b.dataset.b);else{map.hasLayer(zr)?map.removeLayer(zr):zr.addTo(map);pinta()}};
+function fondo(k){ if(PREV)k='dibujo'; if(BASE[base][1])map.removeLayer(BASE[base][1]); base=k;fallos=0; map.options.zoomSnap=BASE[k][1]?1:.25; if(BASE[k][1]){BASE[k][1].addTo(map);if(map.getZoom()%1)map.setZoom(Math.round(map.getZoom()),{animate:false})} $('map').classList.toggle('foto',k=='sat');$('map').classList.toggle('topo',k=='topo'); if(!movido)entero(); pinta();leyenda() }
+$('bases').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.b)fondo(b.dataset.b);else{map.hasLayer(zr)?map.removeLayer(zr):zr.addTo(map);pinta();leyenda()}};
 $('todo').onclick=()=>{movido=false;marca.clearLayers();entero()};
 let lc=false;
 map.on('zoomend',async()=>{const z=map.getZoom();z>=9?map.removeLayer(nombres):map.addLayer(nombres);
@@ -355,7 +365,7 @@ const fe=s=>s.split('-').reverse().join('/');
   pr.forEach(([id,n,p])=>{const q=L.polygon(rel(p).map(r=>[r]),{pane:'tierra',fillColor:'#F6F1E4',color:'#8E9C92',interactive:false}).addTo(tierra);poly.push(q)});
   const c={'05':[40.76,-4.85],'09':[42.18,-3.3],'24':[42.95,-5.75],'34':[42.44,-4.76],'37':[41.0,-6.1],'40':[41.22,-3.98],'42':[41.65,-2.5],'47':[41.68,-4.9],'49':[41.72,-6.15]};
   for(const i in c)L.marker(c[i],{interactive:false,keyboard:false,icon:L.divIcon({className:'pvn',html:P[i],iconSize:[80,18]})}).addTo(nombres);
-  if(PREV)$('cap').textContent+=' El satélite, el topográfico y las zonas regables solo funcionan en la web publicada, no en esta vista previa.';
+  if(PREV)leyenda();
   const op=(i,t,a)=>$(i).innerHTML=`<option value="">${t}</option>`+a.map(([v,n])=>`<option value="${esc(v)}">${esc(n)}</option>`).join('');
   op('fp','Todas',Object.entries(P).sort((a,b)=>a[1].localeCompare(b[1],'es')));op('fc','Todas',[...new Set(D.map(d=>d.cu))].sort().map(x=>[x,x]));op('ft','Todos',[...new Set(D.map(d=>mat(d.t)))].sort((a,b)=>a.localeCompare(b,'es')).map(x=>[x,x]));op('fm','Todos',[...new Set(D.map(d=>d.pm).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es')).map(x=>[x,x]));
   const u=k=>D.filter(d=>umbral(d)==k).length,tot=sv(D),big=D.filter(d=>d.v&&!cifra(d)).sort((a,b)=>b.v-a.v),pc=n=>Math.round(sv(big.slice(0,n))/tot*100);
