@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Balsas de Riego CyL · Presas, balsas y azudes de regadío de Castilla y León</title>
+<meta name="claude:search" content="Balsas de Riego CyL: mapa, buscador y fichas de las presas, balsas y azudes de regadío de Castilla y León, con datos abiertos de la Junta. Se filtra por provincia, tipo, cuenca y tamaño, se comparan infraestructuras, se ven gráficos interactivos y avisos de calidad del dato. Aspecto editorial, crema y azul agua. Web hermana de Concentra CyL.">
+<meta name="description" content="Presas, balsas y azudes de regadío de Castilla y León: mapa, fichas y estadísticas con los datos abiertos de la Junta.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#F3EEE2">
+<link rel="stylesheet" href="lib/leaflet.css">
+<style>
+/* Hermana de Concentra CyL: misma crema, tinta y tipografías; el azul agua sustituye al oliva y el mapa es el protagonista */
+@font-face{font-family:Fraunces;font-weight:600;font-display:swap;src:url(fonts/fraunces-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:Fraunces;font-weight:700;font-display:swap;src:url(fonts/fraunces-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Source Sans 3";font-weight:400;font-display:swap;src:url(fonts/source-sans-3-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Source Sans 3";font-weight:600;font-display:swap;src:url(fonts/source-sans-3-latin-600-normal.woff2) format("woff2")}
+:root{color-scheme:light;--bg:#F3EEE2;--paper:#FBF8F0;--ink:#2B2A26;--mute:#625C4C;--line:#CFC5AA;--soft:#DDD4BD;--sand:#E9E2CF;--agua:#1D5866;--agua2:#4C94A0;--amber:#9A540A;--presa:#17434F;--balsa:#3B8B99;--azud:#B5651D;--otro:#7A7360}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--agua)}h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.1;text-wrap:balance}
+h2{font-size:32px;margin:0 0 10px}h3{font-size:21px;margin:0 0 6px}p{margin:0 0 12px;max-width:70ch}
+.wrap{max-width:1280px;margin:0 auto;padding-left:40px;padding-right:40px}@media(max-width:700px){.wrap{padding-left:18px;padding-right:18px}}
+.sec{padding-top:52px;padding-bottom:52px}.mute{color:var(--mute);font-size:14px}.num{font-variant-numeric:tabular-nums}
+button,input,select{font:inherit;color:inherit}:focus-visible{outline:3px solid #C77A1E;outline-offset:2px}[hidden]{display:none!important}
+.chip,.btn{border:1px solid var(--line);background:transparent;border-radius:999px;padding:8px 15px;min-height:44px;cursor:pointer;font-size:14px;font-weight:600}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.chip:disabled{opacity:.5;cursor:not-allowed}
+.btn{border-color:var(--ink);border-radius:6px;display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)}.btn:hover,.chip:hover:not([aria-pressed=true],:disabled){background:var(--sand)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.lk{border:0;background:none;padding:0;color:var(--agua);text-decoration:underline;cursor:pointer;text-align:left}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{border-bottom:1px solid var(--ink);display:flex;flex-wrap:wrap;gap:8px 26px;align-items:center;justify-content:space-between;padding-top:16px;padding-bottom:12px}
+.brand{font:700 clamp(23px,6.6vw,29px)/1.15 Fraunces,Georgia,serif;letter-spacing:-.5px;color:var(--ink);text-decoration:none;display:inline-flex;gap:12px;align-items:center}.brand span span{color:var(--agua)}.brand small{display:block;font:400 13px/1.35 "Source Sans 3",system-ui,sans-serif;letter-spacing:0;color:var(--mute)}.brand svg{width:50px;height:40px;flex:none}
+.nav{display:flex;flex-wrap:wrap;gap:2px 20px;font-size:15px}.nav a{padding:8px 0}
+.stamp{font-size:13px;color:var(--mute)}
+.hero{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:36px;padding-top:34px;padding-bottom:44px;align-items:stretch}
+.hl{display:flex;flex-direction:column;gap:20px}.hl h1{font-size:clamp(32px,3.3vw,46px);line-height:1.04;letter-spacing:-.8px;margin:0}.hl p{font-size:18px;color:#4A463B;margin:0}
+label.l,.lb{display:block;font-size:13px;font-weight:600;color:var(--mute);margin-bottom:5px}
+.search{position:relative;z-index:1200}.search input{width:100%;font-size:18px;padding:14px 16px;border:1.5px solid var(--ink);border-radius:4px;background:var(--paper)}
+.sugg{position:absolute;left:0;right:0;top:100%;margin-top:6px;background:var(--paper);border:1px solid var(--line);border-radius:4px;box-shadow:0 18px 40px rgba(43,42,38,.18);max-height:380px;overflow:auto}
+.sugg button{display:flex;width:100%;justify-content:space-between;gap:12px;padding:10px 14px;border:0;border-bottom:1px solid #E6DEC9;background:none;text-align:left;cursor:pointer;min-height:44px}.sugg button:hover,.sugg button:focus-visible{background:#EBE4D2;outline-offset:-3px}.sugg small{color:var(--mute);flex:none;max-width:45%;text-align:right}
+.kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-block:1px solid var(--ink)}.kpi div{padding:12px 10px}.kpi div+div{border-left:1px solid var(--line)}.kpi div:first-child{padding-left:0}
+.kpi b{display:block;font:600 28px/1.2 Fraunces,Georgia,serif}.kpi small{font-size:13px;color:var(--mute);line-height:1.3;display:block}
+.fig{display:flex;flex-direction:column;gap:10px;margin:0}
+#map{height:clamp(420px,62vh,640px);flex:1;background:#DCE4DE;border-radius:6px;font:inherit;z-index:1}
+.bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between}.chip i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px}.chip[aria-pressed=true] i{box-shadow:0 0 0 2px var(--bg)}
+.leaflet-tooltip{font:14px/1.4 "Source Sans 3",sans-serif;background:var(--paper);border:1px solid var(--line);color:var(--ink);max-width:260px;white-space:normal;width:max-content}.leaflet-tooltip b{font:600 16px Fraunces,serif;display:block}
+.pvn{background:none;border:0;box-shadow:none;font:600 13px "Source Sans 3",sans-serif;color:#5D6A62;pointer-events:none}.foto .pvn{color:#fff;text-shadow:0 0 3px #000,0 0 5px #000}
+.leaflet-container a{color:var(--agua)}.leaflet-bar a{width:40px!important;height:40px!important;line-height:40px!important}
+@media(max-width:1000px){.hero{grid-template-columns:minmax(0,1fr)}#map{height:min(64vh,94vw);flex:none}}@media(max-width:560px){.pvn{font-size:11px!important}}
+</style>
+<header class="wrap top">
+  <a class="brand" href="./"><svg viewBox="0 0 46 36" aria-hidden="true"><path d="M0 9h25v25H0z" fill="#4C94A0"/><path d="M0 16q3-3 6 0t6 0 6 0 7 0M0 24q3-3 6 0t6 0 6 0 7 0" fill="none" stroke="#F3EEE2" stroke-width="1.6"/><path d="M24 3h7l15 31H24z" fill="#17434F"/></svg><span>Balsas de Riego <span>CyL</span><small>Presas, balsas y azudes de regadío de Castilla y León</small></span></a>
+  <nav class="nav" aria-label="Secciones"><a href="#buscar">Buscar y filtrar</a><a href="#umbral">Umbral de seguridad</a><a href="#cifras">Cifras</a><a href="#titulares">Titulares</a><a href="#calidad">Calidad del dato</a><a href="https://marpozal.github.io/concentracyl/">Concentra CyL</a></nav>
+</header>
+<main>
+<section class="wrap hero">
+  <div class="hl">
+    <h1>¿Qué presas y balsas de riego hay en tu zona?</h1>
+    <p>Las presas, balsas y azudes de regadío del inventario de la Junta: dónde están, qué capacidad tienen, quién es su titular y qué datos faltan. No incluye los grandes embalses del Estado.</p>
+    <div class="search">
+      <label class="l" for="q">Busca una balsa, un pueblo, un río o una comunidad de regantes</label>
+      <input id="q" type="search" autocomplete="off" placeholder="Por ejemplo, Peñafiel o Guma">
+      <div class="sugg" id="sugg" hidden></div>
+    </div>
+    <button class="btn" id="gps" style="align-self:flex-start" hidden>Ver las más cercanas a mí</button>
+    <div class="kpi num" id="kpi"><div><b>–</b><small>infraestructuras</small></div><div><b>–</b><small>hm³ de capacidad conocida</small></div><div><b>–</b><small>superan 5 m de altura o 100.000 m³</small></div></div>
+    <p class="mute" id="stamp" style="font-size:14px">Cargando datos…</p>
+  </div>
+  <figure class="fig" id="mapa">
+    <div class="bar"><div class="chips" id="gchips" role="group" aria-label="Tipo de infraestructura"></div></div>
+    <div id="map" role="region" aria-label="Mapa de presas, balsas y azudes. La tabla de abajo contiene los mismos datos."></div>
+    <div class="bar"><div class="chips" id="bases" role="group" aria-label="Fondo del mapa"></div><button class="btn" id="todo">Ver todo el mapa</button></div>
+    <figcaption class="mute" id="cap">El tamaño del círculo indica la capacidad; hueco, capacidad sin dato. Pulsa uno para abrir su ficha.</figcaption>
+  </figure>
+</section>
+
+<style>
+#buscar{background:var(--paper);border-block:1px solid var(--line)}
+.fil{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:18px 0}@media(max-width:900px){.fil{grid-template-columns:repeat(2,minmax(0,1fr))}.fil>div:first-child{grid-column:1/-1}}.fil input,.fil select{width:100%;min-height:44px;padding:8px 10px;border:1px solid #9C9379;border-radius:4px;background:var(--bg);font-size:16px}
+.res{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;justify-content:space-between;border-block:1px solid var(--ink);padding:10px 0}.res b{font:600 22px Fraunces,serif}
+table{border-collapse:collapse;width:100%;font-size:15px}.pill{margin-top:14px}th{text-align:left;font-size:13px;color:var(--mute);vertical-align:middle}th button{border:0;background:none;padding:10px 0;font-weight:600;cursor:pointer;text-align:inherit;min-height:44px}td,th{padding:9px 10px 9px 0;border-bottom:1px solid var(--soft)}.r{text-align:right}
+td a{font-weight:600}.pt{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px}.w{color:var(--amber);font-weight:600;white-space:nowrap}
+td input{width:20px;height:20px;accent-color:var(--agua)}
+@media(max-width:760px){.lista thead{display:none}.lista tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 14px;padding:12px 0;border-bottom:1px solid var(--soft)}.lista td{border:0;padding:2px 0;text-align:left}.lista td:first-child{grid-column:1/-1;font-size:17px}.lista td[data-l]::before{content:attr(data-l) ": ";color:var(--mute);font-size:13px}.lista td:last-child{display:flex;align-items:center;gap:8px;min-height:44px}}
+.cmp{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:8px;padding:8px 8px 8px 18px;display:flex;gap:12px;align-items:center;z-index:900;box-shadow:0 10px 30px rgba(0,0,0,.3);width:max-content;max-width:94vw}.cmp button{background:var(--bg);color:var(--ink);border:0;border-radius:6px;min-height:44px;padding:0 14px;font-weight:600;cursor:pointer}
+</style>
+<section id="buscar"><div class="wrap sec">
+  <h2>Buscar y filtrar</h2>
+  <p>Los filtros actúan a la vez sobre la tabla y sobre el mapa.</p>
+  <div class="fil">
+    <div><label class="l" for="fq">Nombre, pueblo, río o titular</label><input id="fq" type="search"></div>
+    <div><label class="l" for="fp">Provincia</label><select id="fp"></select></div>
+    <div><label class="l" for="fc">Cuenca</label><select id="fc"></select></div>
+    <div><label class="l" for="ft">Material o tipo</label><select id="ft"></select></div>
+    <div><label class="l" for="fv">Capacidad</label><select id="fv"><option value="">Cualquiera</option><option value="0,0.01">Hasta 10.000 m³</option><option value="0.01,0.1">De 10.000 a 100.000 m³</option><option value="0.1,1">De 100.000 m³ a 1 hm³</option><option value="1,99">Más de 1 hm³</option><option value="x">Sin dato</option></select></div>
+    <div><label class="l" for="fu">Umbral de 5 m o 100.000 m³</label><select id="fu"><option value="">Todas</option><option value="si">Lo superan</option><option value="no">No lo superan</option><option value="nd">Faltan datos para saberlo</option></select></div>
+    <div><label class="l" for="fm">Promotor</label><select id="fm"></select></div>
+    <div><label class="l" for="fa">Avisos</label><select id="fa"><option value="">Todas</option><option value="si">Con algo que revisar</option><option value="no">Sin avisos</option></select></div>
+  </div>
+  <p class="pill" id="pill" hidden></p>
+  <div class="res"><div class="num" id="rt" aria-live="polite"></div><div class="chips"><button class="btn" id="csv">Descargar CSV</button><button class="btn" id="limpia">Quitar filtros</button></div></div>
+  <table class="num lista"><thead><tr id="th"></tr></thead><tbody id="tb"></tbody></table>
+  <p style="margin-top:16px"><button class="btn" id="mas">Ver más</button></p>
+</div></section>
+
+<style>
+.two{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:40px}@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+.big{border-top:1px solid var(--ink);padding:12px 0;display:flex;gap:16px;align-items:baseline}.big b{font:600 38px/1 Fraunces,serif;flex:0 0 72px}.big:last-of-type{border-bottom:1px solid var(--ink)}
+#sc{width:100%;height:440px;display:block;background:var(--paper);border-radius:6px}#sc text{font:13px "Source Sans 3",sans-serif;fill:var(--mute)}#sc circle{cursor:pointer}
+.tip{position:fixed;z-index:1300;background:var(--ink);color:var(--bg);padding:8px 12px;border-radius:5px;font-size:14px;max-width:270px;pointer-events:none;line-height:1.4}
+</style>
+<section class="wrap sec" id="umbral">
+  <h2>¿Cuáles superan el umbral de seguridad?</h2>
+  <div class="two"><div>
+    <p>La norma estatal se fija en las presas y balsas de <strong>más de 5 metros de altura o más de 100.000 m³</strong>: deben clasificarse según su riesgo potencial e inscribirse en el <a href="https://www.boe.es/buscar/act.php?id=BOE-A-2025-11202">Registro de Seguridad de Presas y Embalses</a> cuando la competencia es del Estado.</p>
+    <div id="ub"></div>
+    <p class="mute" style="margin-top:14px">Es una lectura orientativa de las cifras del inventario. <span id="ubn"></span> Tampoco dice si una infraestructura está clasificada, inscrita o en buen estado: el inventario no lo publica.</p>
+  </div>
+  <div><p class="lb" id="scl">Altura y capacidad de cada infraestructura (escalas logarítmicas). Pulsa un punto para abrir su ficha.</p><svg id="sc" role="img" aria-labelledby="scl"></svg></div></div>
+</section>
+
+<style>
+#cifras{background:var(--sand)}.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:44px;margin-top:24px}@media(max-width:900px){.g2{grid-template-columns:minmax(0,1fr)}}
+.hb{display:grid;grid-template-columns:minmax(90px,34%) 1fr 62px;gap:12px;align-items:center;width:100%;border:0;background:none;text-align:left;padding:5px 0;min-height:36px;cursor:pointer;font-size:15px;line-height:1.25}.hb:hover{background:#DFD6BE}.hb span:last-child{text-align:right;font-weight:600}
+.hb .tr{height:18px;display:flex;background:#DAD1B8}.hb .tr i{display:block;height:100%}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--mute);margin:8px 0}.key i{display:inline-block;width:11px;height:11px;margin-right:6px}
+</style>
+<section id="cifras"><div class="wrap sec">
+  <h2 id="ch">La capacidad, en cifras</h2><p id="cp"></p>
+  <div class="g2">
+    <div><h3>Las doce mayores</h3><p class="mute">Capacidad útil declarada, en hm³. Pulsa una para abrir su ficha.</p><div id="c1" class="num"></div></div>
+    <div><h3>Reparto</h3><div class="chips" id="cdim" role="group" aria-label="Agrupar por"></div><div class="chips" id="cmed" role="group" aria-label="Medida" style="margin-top:6px"></div><div class="key" id="ckey"></div><div id="c2" class="num"></div><p class="mute" style="margin-top:8px">Pulsa una barra para ver esas infraestructuras en la tabla. «s. d.»: sin capacidad declarada o con todas en duda.</p></div>
+  </div>
+</div></section>
+
+<style>.tl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 32px;margin-top:14px}@media(max-width:900px){.tl{grid-template-columns:minmax(0,1fr)}}.tl a{display:flex;justify-content:space-between;gap:14px;border-top:1px solid var(--line);padding:10px 0;text-decoration:none;color:var(--ink);min-height:44px}.tl a:hover{color:var(--agua)}.tl small{color:var(--mute);flex:none}</style>
+<section class="wrap sec" id="titulares">
+  <h2>Quiénes son los titulares</h2>
+  <p id="tp"></p>
+  <label class="l" for="tq">Busca un titular</label><input id="tq" type="search" style="width:min(420px,100%);min-height:44px;padding:8px 12px;border:1px solid #9C9379;border-radius:4px;background:var(--paper)">
+  <div class="tl num" id="tl"></div><p style="margin-top:14px"><button class="btn" id="tm">Ver todos</button></p>
+</section>
+
+<section style="background:var(--paper);border-top:1px solid var(--line)" id="calidad"><div class="wrap sec">
+  <h2>Calidad del dato</h2>
+  <div class="two"><div><h3>Qué está relleno</h3><p class="mute">Registros que traen cada dato.</p><div id="q1" class="num"></div></div>
+  <div><h3 id="q2h">Registros con algo que revisar</h3><p class="mute">Ninguna cifra se ha corregido: se muestran como están en el inventario, con su aviso.</p><div id="q2"></div><p style="border-top:1px solid var(--line);padding-top:10px"><strong>Las UTM están en un sistema antiguo (todos).</strong> El inventario da las coordenadas UTM en ED50 sin decirlo. Si se cargan como ETRS89, todo queda desplazado unos 230 m. Las geográficas son correctas; cada ficha y el CSV traen también las UTM en ETRS89.</p></div></div>
+</div></section>
+
+<section id="metodologia" style="background:var(--presa);color:#EEF3EF"><div class="wrap sec two">
+  <div><h2>Lo que esta web no sabe</h2></div>
+  <div><ul style="margin:0;padding-left:20px;display:grid;gap:10px">
+    <li>El nivel de agua actual. La capacidad es la máxima útil declarada, no lo que hay hoy.</li>
+    <li>El año de construcción, el estado de conservación y las hectáreas que riega cada una: el inventario no los publica.</li>
+    <li>Cuántas balsas hay en total. El inventario recoge sobre todo obras promovidas por la Junta. Los grandes embalses del Estado, como Riaño o Porma, no están.</li>
+    <li>El municipio se calcula con las coordenadas y los límites del IGN. A menos de 250 m de una linde se respeta el que declara el inventario.</li>
+    <li>Si son correctos los volúmenes que no encajan con su superficie y su altura. Se enseñan con un aviso, pero no se suman en los totales<span id="nos"></span>.</li>
+    <li>La relación con las concentraciones parcelarias es solo de municipio: no significa que la balsa riegue esa zona.</li>
+    <li>Se han corregido erratas de escritura en los nombres. Los titulares que son personas físicas aparecen sin su nombre.</li>
+  </ul></div>
+</div></section>
+</main>
+<footer class="wrap mute" style="padding-top:26px;padding-bottom:90px">
+  <p style="max-width:none">Proyecto independiente con datos abiertos de la Junta de Castilla y León. No es una web oficial. Sin cookies ni analítica. Solo si pides «Ver desde el aire» o eliges el fondo de satélite, el topográfico o las zonas regables se piden imágenes a los servidores del IGN y de ITACyL.</p>
+  <p style="max-width:none">Fuentes: <a href="https://analisis.datosabiertos.jcyl.es/explore/dataset/datospresas/">Inventario de presas y balsas</a> (Junta de Castilla y León, CC BY 4.0) · <a href="https://agriculturaganaderia.jcyl.es/web/es/desarrollo-rural/inventario-presas-balsas.html">página oficial del inventario</a> · límites municipales: © Instituto Geográfico Nacional, CC BY 4.0 · <a href="https://marpozal.github.io/concentracyl/">Concentra CyL</a>.</p>
+</footer>
+
+<style>
+.shade{position:fixed;inset:0;background:rgba(43,42,38,.35);opacity:0;pointer-events:none;transition:opacity .3s;z-index:1400}.shade.open{opacity:1;pointer-events:auto}
+.dw{position:fixed;top:0;right:0;height:100dvh;width:min(480px,100vw);background:var(--paper);box-shadow:-24px 0 60px rgba(43,42,38,.2);transform:translateX(105%);visibility:hidden;transition:transform .35s cubic-bezier(.2,.7,.2,1),visibility .35s;overflow-y:auto;z-index:1401;padding:22px 26px 44px}.dw.open{transform:none;visibility:visible}.dw.an{width:min(900px,100vw)}
+.dw h2{font-size:27px;margin:4px 0 6px;padding-right:54px;overflow-wrap:break-word}.dw h3{font-size:18px;margin:24px 0 6px}.x{position:absolute;right:20px;top:18px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--paper);font-size:20px;cursor:pointer}
+.fa{display:grid;grid-template-columns:1fr 1fr;gap:12px 20px;margin-top:14px}.fa small{display:block;font-size:13px;color:var(--mute)}.fa b{font:600 23px/1.2 Fraunces,serif}
+dl{display:grid;grid-template-columns:120px minmax(0,1fr);gap:6px 12px;margin:0;font-size:15px}dt{color:var(--mute)}dd{margin:0}
+.av{background:#F3E1C4;border-radius:6px;padding:12px 14px;margin:12px 0;font-size:15px}.esq{width:100%;height:auto;background:#E4EAE4;border-radius:6px;margin-top:14px;display:block}.esq text{font:600 13px "Source Sans 3",sans-serif;fill:var(--ink)}
+.ls{list-style:none;padding:0;margin:0}.ls li{border-top:1px solid var(--soft);padding:9px 0;display:flex;justify-content:space-between;gap:12px}.ls small{color:var(--mute);flex:none}
+.dw .chips{margin-top:14px}#cmpT td,#cmpT th{vertical-align:top;padding-right:16px}
+@media print{body>*:not(#dw){display:none!important}#dw{position:static;transform:none;visibility:visible;box-shadow:none;width:auto;height:auto;overflow:visible}#dw .x,#dw .chips,#dw .noimp{display:none}}
+</style>
+<div class="cmp" id="cmp" hidden><span id="cmpn"></span><button id="cmpv">Comparar</button><button id="cmpx">Vaciar</button></div>
+<div class="tip" id="tip" hidden></div>
+<div class="shade" id="shade"></div>
+<aside class="dw" id="dw" role="dialog" aria-modal="true" aria-labelledby="dt" tabindex="-1"></aside>
+<script src="lib/leaflet.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf=(v,d=2)=>v==null?'—':v.toLocaleString('es-ES',{maximumFractionDigits:d,useGrouping:'always'});
+const pl=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const PREV=!!window.claude||/claude/i.test(location.hostname); // vista previa: sin mapas de otros servidores, impresión ni GPS
+const P={'05':'Ávila','09':'Burgos','24':'León','34':'Palencia','37':'Salamanca','40':'Segovia','42':'Soria','47':'Valladolid','49':'Zamora'};
+const G={balsa:['Balsas','#3B8B99','Balsa'],presa:['Presas','#17434F','Presa'],azud:['Azudes','#B5651D','Azud'],otro:['Depósitos y otros','#7A7360','Otro']};
+const CC='https://marpozal.github.io/concentracyl/', ESC=161.72194,LON0=-7.0761875,LAT0=43.237477,K=Math.cos(41.7*Math.PI/180);
+const ll=(x,y)=>[LAT0-y/ESC,LON0+x/(K*ESC)];
+let D=[],M=[],Z={},T=new Map,grupo='',orden='v',desc=true,ver=20,tit='',dim='p',med='v',todosT=false,sel=new Set;
+const qv=v=>v<.1?nf(v*1e6,0)+' m³':nf(v,v<1?4:2)+' hm³',vol=d=>d.v==null?'Sin dato':qv(d.v);
+const cifra=d=>d.av.some(a=>a[0]=='cifras'), buena=d=>d.v!=null&&!cifra(d),sv=a=>a.reduce((s,d)=>s+(buena(d)?d.v:0),0),hay=a=>a.some(buena);
+const CORTO=matchMedia('(max-width:760px)').matches,TACTIL=matchMedia('(pointer:coarse)').matches,PASO=CORTO?8:20;ver=PASO;
+const mat=t=>t.replace(/^(Balsa|Presa) de materiales sueltos /,'Tierra, ').replace('impermeabilizada con','con').replace('Tierra, homogénea','Tierra homogénea')||'Sin dato';
+const soloAlt=d=>d.g=='balsa'&&d.h>5&&!(d.v>.1);
+const umbral=d=>d.h>5||d.v>.1?'si':d.h!=null&&d.v!=null?'no':'nd';
+const tk=t=>pl(t).replace(/^(c\.r\.|s\.a\.t\.) (de |del )?/,'$1').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const km=(a,b,c,d)=>Math.hypot((a-c)*111.2,(b-d)*111.2*Math.cos(a*Math.PI/180));
+const aB=(d,t)=>`<a href="#b-${d.id}">${esc(t||d.n)}</a>`;
+const lugar=d=>`${esc(d.mn)} (${P[d.p]})`;
+
+/* ---------- mapa ---------- */
+const map=L.map('map',{zoomControl:false,scrollWheelZoom:false,minZoom:6,maxZoom:18,zoomSnap:.25});
+map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>').addAttribution('Límites: © IGN');
+L.control.zoom({position:'topright',zoomInTitle:'Ampliar',zoomOutTitle:'Reducir'}).addTo(map);
+map.on('focus click',()=>map.scrollWheelZoom.enable());map.on('mouseout blur',()=>map.scrollWheelZoom.disable());
+const CYL=[[40.08,-7.08],[43.24,-1.77]];let movido=false;const entero=()=>{map.fitBounds(CYL,{animate:false,padding:[8,8]});if(TACTIL)map.dragging.disable()};entero();
+// En pantallas táctiles el mapa no atrapa el desplazamiento de la página hasta que se toca
+if(TACTIL)map.on('click zoomend',()=>{if(movido)map.dragging.enable()});
+$('map').addEventListener('click',()=>{movido=true},true);map.on('dragstart',()=>{movido=true});
+const roM=new ResizeObserver(()=>{map.invalidateSize({animate:false});if(!movido)entero()});roM.observe($('map'));
+map.createPane('tierra').style.zIndex=250;map.createPane('lindes').style.zIndex=260;map.createPane('zr').style.zIndex=300;
+const tierra=L.layerGroup().addTo(map),nombres=L.layerGroup().addTo(map),lindes=L.layerGroup(),puntos=L.layerGroup().addTo(map),marca=L.layerGroup().addTo(map);
+const rel=d=>[...d.matchAll(/M([^l]+)l([^z]*)z/g)].map(m=>{let[x,y]=m[1].split(',').map(Number);const r=[ll(x,y)];for(const q of m[2].split(' ')){const[a,b]=q.split(',').map(Number);x+=a;y+=b;r.push(ll(x,y))}return r});
+const wmts=(s,l,a)=>L.tileLayer(`https://www.ign.es/wmts/${s}?layer=${l}&style=default&tilematrixset=GoogleMapsCompatible&Service=WMTS&Request=GetTile&Version=1.0.0&Format=image/jpeg&TileMatrix={z}&TileCol={x}&TileRow={y}`,{maxZoom:18,attribution:a});
+const BASE={dibujo:['Dibujo',null],sat:['Satélite',wmts('pnoa-ma','OI.OrthoimageCoverage','PNOA © Instituto Geográfico Nacional')],topo:['Topográfico',wmts('mapa-raster','MTN','MTN © Instituto Geográfico Nacional')]};
+const zr=L.tileLayer.wms('https://servicios.itacyl.es/arcgis/services/inforiego/otras_capas/MapServer/WMSServer',{layers:'2',styles:'',format:'image/png',transparent:true,version:'1.1.1',crs:L.CRS.EPSG4326,opacity:.45,pane:'zr',attribution:'Zonas regables: ITACyL'});
+let base='dibujo',fallos=0,poly=[];
+for(const k of['sat','topo'])BASE[k][1].on('tileerror',()=>{if(++fallos==6)$('cap').textContent='El servidor del IGN no responde ahora mismo. Vuelve a «Dibujo» o inténtalo más tarde.'});
+function pinta(){ $('bases').innerHTML=Object.keys(BASE).map(k=>`<button class="chip" data-b="${k}" aria-pressed="${k==base}" ${PREV&&k!='dibujo'?'disabled':''}>${BASE[k][0]}</button>`).join('')+`<button class="chip" data-zr aria-pressed="${map.hasLayer(zr)}" ${PREV?'disabled':''}>Zonas regables</button>`;
+  poly.forEach(p=>p.setStyle({fillOpacity:base=='dibujo'?1:0,color:base=='dibujo'?'#8E9C92':'#FBF8F0',weight:base=='dibujo'?1.2:2})) }
+function fondo(k){ if(PREV)k='dibujo'; if(BASE[base][1])map.removeLayer(BASE[base][1]); base=k;fallos=0; map.options.zoomSnap=BASE[k][1]?1:.25; if(BASE[k][1]){BASE[k][1].addTo(map);if(map.getZoom()%1)map.setZoom(Math.round(map.getZoom()),{animate:false})} $('map').classList.toggle('foto',k=='sat'); if(!movido)entero(); pinta() }
+$('bases').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.b)fondo(b.dataset.b);else{map.hasLayer(zr)?map.removeLayer(zr):zr.addTo(map);pinta()}};
+$('todo').onclick=()=>{movido=false;marca.clearLayers();entero()};
+let lc=false;
+map.on('zoomend',async()=>{const z=map.getZoom();z>=9?map.removeLayer(nombres):map.addLayer(nombres);
+  if(z<9)return map.removeLayer(lindes);lindes.addTo(map);if(lc)return;lc=true;
+  try{const a=await(await fetch('data/lindes.json')).json(),rd=L.canvas({pane:'lindes'});a.forEach(d=>L.polyline(rel(d).map(r=>[...r,r[0]]),{renderer:rd,weight:.9,color:'#A9A48F',interactive:false}).addTo(lindes))}catch(e){lc=false}});
+// En el móvil, círculos menores con el mapa alejado y mayores (fáciles de tocar) al ampliar
+const rad=d=>{const l=map.getZoom()<8;return(TACTIL?l&&CORTO?4:8:5)+(d.v?(l&&CORTO?4.6:8.5)*Math.sqrt(d.v):0)};
+map.on('zoomend',()=>puntos.eachLayer(p=>p.setRadius(rad(p.d))));
+function puntear(a){ puntos.clearLayers();
+  [...a].sort((x,y)=>(y.v||0)-(x.v||0)).forEach(d=>{const c=G[d.g][1];
+    const p=L.circleMarker([d.lat,d.lon],{radius:rad(d),color:d.v?'#FBF8F0':c,weight:d.v?1.4:2.2,fillColor:d.v?c:'#FBF8F0',fillOpacity:d.v?.86:.75}).bindTooltip(`<b>${esc(d.n)}</b>${lugar(d)}<br>${vol(d)}${d.h?' · '+nf(d.h)+' m de altura':''}`).on('click',()=>{location.hash='b-'+d.id});p.d=d;p.addTo(puntos)}) }
+function irA(d){ cerrar(); movido=true; if(!PREV)fondo('sat'); $('mapa').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'center'});
+  marca.clearLayers();L.circleMarker([d.lat,d.lon],{radius:rad(d)+9,color:'#C77A1E',weight:3,fill:false,interactive:false}).addTo(marca);map.setView([d.lat,d.lon],PREV?11:16) }
+
+/* ---------- filtros y tabla ---------- */
+const COL=[['n','Nombre'],['mn','Municipio'],['p','Provincia'],['ti','Titular'],['v','Capacidad'],['h','Altura (m)'],['s','Superficie (ha)']];
+const F=()=>{const q=pl($('fq').value).split(/\s+/).filter(Boolean),p=$('fp').value,c=$('fc').value,t=$('ft').value,v=$('fv').value,u=$('fu').value,pm=$('fm').value,av=$('fa').value;
+  return D.filter(d=>(!grupo||d.g==grupo)&&(!tit||tk(d.ti)==tit)&&(!p||d.p==p)&&(!c||d.cu==c)&&(!t||mat(d.t)==t)&&(!pm||d.pm==pm)&&(!av||(av=='si')==!!d.av.length)&&(!u||umbral(d)==u)&&(!v||(v=='x'?d.v==null:d.v>+v.split(',')[0]&&d.v<=+v.split(',')[1]))&&q.every(w=>d.bus.includes(w)))};
+let vis=[];
+function tabla(){ vis=F();const f=orden;
+  vis.sort((a,b)=>{const x=f=='p'?P[a.p]:a[f],y=f=='p'?P[b.p]:b[f];if(x==null||x==='')return 1;if(y==null||y==='')return -1;return(typeof x=='number'?x-y:x.localeCompare(y,'es',{numeric:true}))*(desc?-1:1)});
+  $('pill').hidden=!tit;if(tit)$('pill').innerHTML=`<button class="chip" aria-pressed="true" aria-label="Quitar el filtro de titular">Titular: ${esc(T.get(tit).n)} ✕</button>`;
+  $('rt').innerHTML=vis.length?`<b>${vis.length}</b> de ${D.length} infraestructuras · ${hay(vis)?`<b>${qv(sv(vis))}</b> de capacidad conocida`:'sin capacidad fiable'}`:'<b>Ninguna</b> cumple estos filtros. Quita alguno para ver resultados.';
+  $('th').innerHTML=COL.map(([k,n])=>`<th class="${'vhs'.includes(k)?'r':''}" aria-sort="${k==orden?desc?'descending':'ascending':'none'}"><button data-o="${k}">${n}${k==orden?desc?' ↓':' ↑':''}</button></th>`).join('')+'<th class="r">Comparar</th>';
+  $('tb').innerHTML=vis.slice(0,ver).map(d=>`<tr><td><i class="pt" style="background:${G[d.g][1]}"></i>${aB(d)}${d.av.length?' <span class="w">⚠ revisar</span>':''}</td><td data-l="Municipio">${esc(d.mn)}</td><td data-l="Provincia">${P[d.p]}</td><td data-l="Titular">${esc(d.ti||'—')}</td><td class="r" data-l="Capacidad">${d.v==null?'—':vol(d)}</td><td class="r" data-l="Altura (m)">${nf(d.h)}</td><td class="r" data-l="Superficie (ha)">${nf(d.s)}</td><td class="r" data-l="Comparar"><input type="checkbox" data-c="${d.id}" aria-label="Comparar ${esc(d.n)}" ${sel.has(d.id)?'checked':''}></td></tr>`).join('');
+  $('mas').hidden=vis.length<=ver;$('mas').textContent=`Ver más (quedan ${vis.length-ver})`;
+  $('gchips').innerHTML=`<button class="chip" data-g="" aria-pressed="${!grupo}">Todas</button>`+Object.entries(G).map(([k,g])=>`<button class="chip" data-g="${k}" aria-pressed="${grupo==k}"><i style="background:${g[1]}"></i>${g[0]}</button>`).join('');
+  puntear(vis) }
+const refr=()=>{ver=PASO;tabla()},FI=['fq','fp','fc','ft','fv','fu','fm','fa'];
+for(const i of FI)$(i).addEventListener('input',refr);
+$('pill').onclick=e=>{if(e.target.closest('button')){tit='';refr()}};
+$('gchips').onclick=e=>{const b=e.target.closest('button');if(b){grupo=b.dataset.g;refr()}};
+$('th').onclick=e=>{const b=e.target.closest('button');if(!b)return;const o=b.dataset.o;desc=o==orden?!desc:'vhs'.includes(o);orden=o;tabla()};
+$('mas').onclick=()=>{ver+=40;tabla()};
+function limpia(){for(const i of FI)$(i).value='';grupo='';tit='';refr()} $('limpia').onclick=limpia;
+const verTabla=()=>$('buscar').scrollIntoView();
+$('csv').onclick=async()=>{const c=[['nombre',d=>d.n],['tipo',d=>d.t],['municipio_por_coordenadas',d=>d.mn],['codigo_ine',d=>d.m],['localidad_inventario',d=>d.loc],['provincia',d=>P[d.p]],['cuenca',d=>d.cu],['rio',d=>d.r],['titular',d=>d.ti],['promotor',d=>d.pm],['capacidad_hm3',d=>d.v],['superficie_ha',d=>d.s],['altura_m',d=>d.h],['longitud_coronacion_m',d=>d.l],['utm30_etrs89_x',d=>d.ex],['utm30_etrs89_y',d=>d.ey],['utm30_ed50_x_inventario',d=>d.ux],['utm30_ed50_y_inventario',d=>d.uy],['longitud',d=>d.lon],['latitud',d=>d.lat],['avisos',d=>d.av.map(a=>a[1]).join(' | ')]];
+  const cel=v=>{v=v==null?'':typeof v=='number'?String(v).replace('.',','):String(v);return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  const txt='\ufeff'+[c.map(x=>x[0]),...vis.map(d=>c.map(x=>x[1](d)))].map(r=>r.map(cel).join(';')).join('\r\n'),fn='balsas-de-riego-cyl.csv';
+  if(window.claude){const w=await claude.use('downloads').catch(()=>null);if(!w){$('csv').textContent='La descarga no funciona en esta vista';return}try{await w.save({filename:fn,data:txt});$('csv').textContent='Descargar CSV'}catch(e){if(e?.code!='declined')$('csv').textContent='No se pudo guardar. Prueba otra vez'}return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/csv'}));a.download=fn;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+const barra=()=>{$('cmp').hidden=!sel.size;$('cmpn').textContent=sel.size==1?'1 elegida: marca otra':sel.size+' elegidas (máx. 3)';$('cmpv').hidden=sel.size<2};
+$('tb').onchange=e=>{const c=e.target.dataset.c;if(!c)return;if(e.target.checked){if(sel.size>2){e.target.checked=false;return}sel.add(c)}else sel.delete(c);barra()};
+$('cmpx').onclick=()=>{sel.clear();barra();tabla()};
+$('cmpv').onclick=()=>{const a=[...sel].map(i=>D.find(d=>d.id==i)),f=[['Tipo',d=>esc(d.t||'—')],['Municipio',lugar],['Titular',d=>esc(d.ti||'—')],['Capacidad',vol],['Superficie',d=>d.s?nf(d.s)+' ha':'—'],['Altura',d=>d.h?nf(d.h)+' m':'—'],['Coronación',d=>d.l?nf(d.l)+' m':'—'],['Río o toma',d=>esc(d.r||'—')],['Umbral',d=>UT[umbral(d)]]];
+  abrir(`<h2 id="dt">Comparar</h2><div style="overflow-x:auto"><table id="cmpT" style="min-width:${a.length*170+110}px"><tr><th></th>${a.map(d=>`<th style="font-size:16px">${aB(d)}</th>`).join('')}</tr>${f.map(([n,g])=>`<tr><th>${n}</th>${a.map(d=>`<td>${g(d)}</td>`).join('')}</tr>`).join('')}</table></div>`,true)};
+
+/* ---------- panel lateral ---------- */
+const UT={si:'Supera 5 m de altura o 100.000 m³',no:'No supera 5 m ni 100.000 m³',nd:'Faltan datos para saberlo'};
+let foco=null;
+function abrir(h,an){ if(!$('dw').classList.contains('open'))foco=document.activeElement;$('dw').innerHTML='<button class="x" aria-label="Cerrar">✕</button>'+h;$('dw').classList.toggle('an',!!an);$('dw').classList.add('open');$('shade').classList.add('open');$('dw').scrollTop=0;$('dw').focus({preventScroll:true}) }
+function cerrar(){ $('dw').classList.remove('open');$('shade').classList.remove('open');if(/^#[btm]-/.test(location.hash)){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){location.hash=''}}foco?.focus?.({preventScroll:true});foco=null }
+$('shade').onclick=cerrar;
+addEventListener('keydown',e=>{if(!$('dw').classList.contains('open'))return;if(e.key=='Escape')cerrar();
+  if(e.key=='Tab'){const f=[...$('dw').querySelectorAll('a,button,input')],a=document.activeElement;if(e.shiftKey&&(a==f[0]||a==$('dw'))){e.preventDefault();f.at(-1).focus()}else if(!e.shiftKey&&a==f.at(-1)){e.preventDefault();f[0].focus()}}});
+function esquema(d){ if(!d.h)return'';const H=170,s=128/Math.max(d.h,7),h=d.h*s,y=H-14-h,b=H-14,x=210,c=Math.max(6,Math.min(16,4*s)),w=Math.min(110,h*1.1+10),p=1.7*s,o=Math.max(.8,p/9);
+  return `<svg class="esq" viewBox="0 0 430 ${H}" role="img" aria-label="Esquema: ${nf(d.h)} metros de altura junto a una persona de 1,70"><path d="M0 ${y+h*.14}H${x}V${b}H0z" fill="#4C94A0" opacity=".75"/><path d="M${x-w} ${b}L${x} ${y}h${c}L${x+c+w} ${b}z" fill="${G[d.g][1]}"/><path d="M0 ${b}H430V${H}H0z" fill="#B9AD8B"/><path d="M382 ${y}V${b}M376 ${y}h12M376 ${b}h12" stroke="#2B2A26" stroke-width="1.4"/><text x="376" y="${(y+b)/2+4}" text-anchor="end">${nf(d.h)} m</text><g fill="#2B2A26"><circle cx="404" cy="${b-p+o*1.3}" r="${o*1.3}"/><rect x="${404-o}" y="${b-p+o*2.6}" width="${o*2}" height="${p-o*2.6}"/></g></svg><p class="mute" style="margin-top:5px">Altura a escala con una persona de 1,70 m. La forma es orientativa.</p>` }
+const cerca=(la,lo,no)=>D.filter(d=>d!==no).map(d=>[d,km(la,lo,d.lat,d.lon)]).sort((a,b)=>a[1]-b[1]);
+const lsC=a=>`<ul class="ls">${a.map(([d,k])=>`<li>${aB(d)}<small>${nf(k,1)} km</small></li>`).join('')}</ul>`;
+function conc(m,n){ const z=Z[m]||[];return z.length?`<h3>Concentraciones parcelarias en ${esc(n)}</h3><ul class="ls">${z.slice(0,6).map(q=>`<li><a href="${CC}#zona-${esc(q[0])}">${esc(q[1])}</a></li>`).join('')}</ul><p style="margin-top:6px"><a href="${CC}#lugar-m${esc(m)}">${z.length>6?`Ver las ${z.length}`:'Ver el municipio'} en Concentra CyL</a></p><p class="mute">Coinciden en municipio; no implica que esta infraestructura riegue esas zonas.</p>`:'' }
+function ficha(d){
+  const row=(t,v)=>v?`<dt>${t}</dt><dd>${v}</dd>`:'';
+  abrir(`<div class="mute">${G[d.g][2]} · ${lugar(d)}</div><h2 id="dt">${esc(d.n)}</h2>
+  <div class="fa num"><div><small>Capacidad útil</small><b>${vol(d)}</b></div><div><small>Altura desde cimentación</small><b>${d.h?nf(d.h)+' m':'Sin dato'}</b></div><div><small>Superficie de agua</small><b>${d.s?nf(d.s)+' ha':'Sin dato'}</b></div><div><small>Longitud de coronación</small><b>${d.l?nf(d.l)+' m':'Sin dato'}</b></div></div>
+  ${d.av.map(a=>`<div class="av"><strong>Dato que revisar.</strong> ${esc(a[1])}</div>`).join('')}${esquema(d)}
+  <div class="chips"><button class="btn" data-ir="${d.id}">${PREV?'Situar en el mapa':'Ver desde el aire'}</button><a class="btn" href="https://www.google.com/maps/search/?api=1&query=${d.lat},${d.lon}">Google Maps</a><button class="btn" data-cp="${d.id}">Copiar coordenadas</button>${PREV?'':'<button class="btn" data-pr>Imprimir ficha</button>'}</div>
+  <h3>Datos del inventario</h3><dl>${row('Tipo',esc(d.t))}${row('Titular',d.ti&&d.ti!='Titular particular'?`<a href="#t-${tk(d.ti)}">${esc(d.ti)}</a>`:esc(d.ti))}${d.co!=d.ti?row('Concesión',esc(d.co)):''}${row('Promotor',esc(d.pm))}${row('Río o toma',esc(d.r))}${row('Cuenca',esc(d.cu))}${row('Localidad',esc(d.loc))}${row('Municipios afectados',esc(d.maf))}${row('UTM 30N ETRS89',`<span class="num">${nf(d.ex,0)} · ${nf(d.ey,0)}</span>`)}${row('UTM 30N ED50 (inventario)',`<span class="num">${nf(d.ux,0)} · ${nf(d.uy,0)}</span>`)}</dl>
+  <h3>Umbral de seguridad</h3><p>${UT[umbral(d)]}.${soloAlt(d)?' Solo por la altura, que aquí se mide desde la cimentación; en las balsas la norma la mide desde el pie del talud exterior, así que podría no superarlo.':''} <a href="#umbral" data-x>Qué significa</a></p>
+  ${d.v&&!cifra(d)?`<h3 class="noimp">¿Cuánto regaría una vez llena?</h3><div class="noimp"><label class="l" for="dot">Agua por hectárea y campaña (m³). Es un supuesto tuyo: cámbialo.</label><input id="dot" type="number" min="500" max="12000" step="100" value="5000" style="width:130px;min-height:44px;padding:6px 10px;border:1px solid #9C9379;border-radius:4px;background:var(--bg)"> <strong id="dor" class="num" style="margin-left:10px"></strong></div>`:''}
+  ${conc(d.m,d.mn)}<h3>Las más cercanas</h3>${lsC(cerca(d.lat,d.lon,d).slice(0,4))}
+  <p class="mute" style="margin-top:20px">Las fotos y planos no están en los datos abiertos. Algunas fichas oficiales sí los tienen: búscala por su nombre en el <a href="https://servicios.itacyl.es/presas/consultaEmbalses.jsf">buscador de ITACyL</a>.</p>`);
+  const i=$('dot');if(i){const c=()=>{const n=+i.value;$('dor').textContent=n>=500?nf(d.v*1e6/n,d.v*1e6/n<10?1:0)+' ha':'Pon al menos 500 m³'};i.oninput=c;c()} }
+function pTit(k){ const t=T.get(k);if(!t)return;const s=[...t.l].sort((a,b)=>(b.v||0)-(a.v||0));
+  abrir(`<div class="mute">Titular</div><h2 id="dt">${esc(t.n)}</h2><div class="fa num"><div><small>Infraestructuras</small><b>${s.length}</b></div><div><small>Capacidad conocida</small><b>${hay(s)?qv(sv(s)):'Sin dato fiable'}</b></div></div><h3>Sus infraestructuras</h3><ul class="ls num">${s.map(d=>`<li>${aB(d)}<small>${vol(d)}</small></li>`).join('')}</ul><div class="chips"><button class="btn" data-tv="${k}">Verlas en el mapa y la tabla</button></div>`) }
+function pMun(id){ const m=M.find(x=>x[0]==id);if(!m)return;const[la,lo]=ll(m[2],m[3]),d=D.filter(x=>x.m==id),o=cerca(la,lo).filter(x=>x[0].m!=id).slice(0,8);
+  abrir(`<div class="mute">Municipio · ${P[id.slice(0,2)]||''}</div><h2 id="dt">${esc(m[1])}</h2>${d.length?`<h3>En su término</h3><ul class="ls num">${d.map(x=>`<li>${aB(x)}<small>${vol(x)}</small></li>`).join('')}</ul>`:'<p>El inventario no recoge ninguna infraestructura en este término.</p>'}<h3>Las más cercanas</h3>${lsC(o)}<p class="mute" style="margin-top:6px">Distancia en línea recta desde el centro del término.</p>${conc(id,m[1])}`) }
+$('dw').onclick=e=>{const b=e.target.closest('button,a');if(!b)return;const s=b.dataset;
+  if(b.classList.contains('x'))cerrar();else if('x'in s)cerrar();else if(s.ir)irA(D.find(d=>d.id==s.ir));else if('pr'in s)print();
+  else if(s.cp){const d=D.find(x=>x.id==s.cp);navigator.clipboard?.writeText(d.lat+', '+d.lon).then(()=>b.textContent='Copiadas',()=>b.textContent=d.lat+', '+d.lon)}
+  else if(s.tv){limpia();const t=T.get(s.tv);tit=s.tv;refr();cerrar();movido=true;map.fitBounds(L.latLngBounds(t.l.map(d=>[d.lat,d.lon])).pad(.3),{maxZoom:12});verTabla()}};
+function ruta(){ const h=location.hash,m=/^#([btm])-(.+)$/.exec(h);if(!m)return;if(m[1]=='b'){const d=D.find(x=>x.id==m[2]);if(d)ficha(d)}else if(m[1]=='t')pTit(m[2]);else pMun(m[2]) }
+addEventListener('hashchange',ruta);
+
+/* ---------- buscador ---------- */
+$('q').oninput=()=>{const q=pl($('q').value.trim());if(q.length<2){$('sugg').hidden=true;return}
+  const ini=(s)=>pl(s).startsWith(q)?0:1,mu=M.filter(m=>pl(m[1]).includes(q)).sort((a,b)=>ini(a[1])-ini(b[1])||a[1].length-b[1].length).slice(0,4),t=[...T].filter(([k,v])=>pl(v.n).includes(q)).slice(0,3),pt=d=>{const n=pl(d.n);return n.includes(q)?0:pl(d.mn+' '+d.loc).includes(q)?1:2},b=D.filter(d=>q.split(/\s+/).every(w=>d.bus.includes(w))).sort((a,c)=>pt(a)-pt(c)||(c.v||0)-(a.v||0)).slice(0,6),ex=mu.filter(m=>pl(m[1])==q),fm=m=>[`m-${m[0]}`,m[1],'Municipio · '+(P[m[0].slice(0,2)]||'')];
+  $('sugg').innerHTML=[...ex.map(fm),...b.map(d=>[`b-${d.id}`,d.n,d.mn]),...t.map(([k,v])=>[`t-${k}`,v.n,'Titular']),...mu.filter(m=>!ex.includes(m)).map(fm)].map(r=>`<button data-h="${esc(r[0])}"><span>${esc(r[1])}</span><small>${esc(r[2])}</small></button>`).join('')||'<p style="padding:12px 14px;margin:0">Sin resultados. Prueba con el nombre del municipio.</p>';$('sugg').hidden=false};
+$('sugg').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('sugg').hidden=true;if(location.hash=='#'+b.dataset.h)ruta();else location.hash=b.dataset.h};
+$('q').onkeydown=e=>{if(e.key=='Enter'||e.key=='ArrowDown'){e.preventDefault();const b=$('sugg').querySelector('button');if(b&&!$('sugg').hidden)e.key=='Enter'?b.click():b.focus()}};
+$('sugg').onkeydown=e=>{const a=document.activeElement,n=e.key=='ArrowDown'?a.nextElementSibling:e.key=='ArrowUp'?a.previousElementSibling||$('q'):null;if(n){e.preventDefault();n.focus()}if(e.key=='Escape'){$('sugg').hidden=true;$('q').focus()}};
+addEventListener('click',e=>{if(!e.target.closest('.search'))$('sugg').hidden=true});
+$('gps').hidden=PREV||!navigator.geolocation;
+$('gps').onclick=()=>{$('gps').textContent='Buscando tu posición…';navigator.geolocation.getCurrentPosition(p=>{$('gps').textContent='Ver las más cercanas a mí';abrir(`<h2 id="dt">Las más cercanas a ti</h2>${lsC(cerca(p.coords.latitude,p.coords.longitude).slice(0,12))}<p class="mute" style="margin-top:8px">Tu posición no sale de tu navegador.</p>`)},()=>{$('gps').textContent='No se pudo leer tu posición. Busca tu pueblo.'},{timeout:12000})};
+
+/* ---------- gráficos ---------- */
+const tip=(e,h)=>{const t=$('tip');if(!h){t.hidden=true;return}t.innerHTML=h;t.hidden=false;const w=t.offsetWidth;t.style.left=Math.max(6,Math.min(innerWidth-w-8,e.clientX+14))+'px';t.style.top=Math.max(6,e.clientY-t.offsetHeight-12)+'px'};
+function disp(){ const s=$('sc'),W=s.clientWidth,H=s.clientHeight,l=44,r=14,t=16,b=44;if(!W||!D.length)return;const X=v=>l+(Math.log10(v)+3.2)/(1.2+3.2)*(W-l-r),Y=v=>H-b-(Math.log10(v)+.35)/(1.85+.35)*(H-t-b);
+  const a=D.filter(d=>d.v&&d.h).sort((p,q)=>q.v-p.v);
+  s.innerHTML=`<path d="M${l} ${t}H${W-r}V${H-b}H${X(.1)}V${Y(5)}H${l}z" fill="#F0DFC3"/>`+[[.001,'1.000 m³'],[.01,'10.000'],[.1,'100.000'],[1,'1 hm³'],[10,'10 hm³']].map(([v,n])=>`<path d="M${X(v)} ${t}V${H-b}" stroke="#DDD4BD"/><text x="${X(v)}" y="${H-b+18}" text-anchor="middle">${n}</text>`).join('')+[1,2,5,10,20,50].map(v=>`<path d="M${l} ${Y(v)}H${W-r}" stroke="#DDD4BD"/><text x="${l-8}" y="${Y(v)+4}" text-anchor="end">${v}</text>`).join('')
+  +`<path d="M${l} ${Y(5)}H${X(.1)}V${H-b}" fill="none" stroke="#9A540A" stroke-width="2"/><text x="${l+8}" y="${t+18}" style="fill:#7A4208;font-weight:600">Supera el umbral</text><text x="${l+8}" y="${H-b-10}">No lo supera</text><text x="${l-34}" y="${t-3}">Metros</text><text x="${W-r}" y="${H-6}" text-anchor="end">Capacidad útil</text>`
+  +a.map(d=>`<circle data-i="${d.id}" cx="${X(d.v)}" cy="${Y(d.h)}" r="6" fill="${G[d.g][1]}" fill-opacity=".8" stroke="${cifra(d)?'#C77A1E':'#FBF8F0'}" stroke-width="${cifra(d)?2.5:1}"/>`).join('') }
+const roS=new ResizeObserver(disp);roS.observe($('sc'));
+$('sc').onpointermove=e=>{const d=D.find(x=>x.id==e.target.dataset?.i);tip(e,d&&`<strong>${esc(d.n)}</strong><br>${nf(d.h)} m · ${vol(d)}`)};$('sc').onpointerleave=()=>tip();$('sc').onclick=e=>{const i=e.target.dataset?.i;if(i){tip();location.hash='b-'+i}};
+const DIM={p:['Provincia',d=>P[d.p]],cu:['Cuenca',d=>d.cu],pm:['Promotor',d=>d.pm],t:['Material',d=>mat(d.t)]};
+function reparto(){ $('cdim').innerHTML=Object.entries(DIM).map(([k,v])=>`<button class="chip" data-d="${k}" aria-pressed="${k==dim}">${v[0]}</button>`).join('');$('cmed').innerHTML=[['v','Capacidad (hm³)'],['n','Número']].map(([k,n])=>`<button class="chip" data-m="${k}" aria-pressed="${k==med}">${n}</button>`).join('');
+  const g={};D.forEach(d=>(g[DIM[dim][1](d)]??=[]).push(d));const val=a=>med=='v'?sv(a):a.length,e=Object.entries(g).sort((a,b)=>val(b[1])-val(a[1])),mx=val(e[0][1]);
+  $('c2').innerHTML=e.map(([n,a])=>`<button class="hb" data-k="${esc(n)}" aria-label="${esc(n)}: ${nf(val(a))}"><span>${esc(n)}</span><span class="tr">${Object.keys(G).map(k=>`<i style="width:${val(a.filter(d=>d.g==k))/mx*100}%;background:${G[k][1]}"></i>`).join('')}</span><span>${med=='v'&&!hay(a)?'s. d.':nf(val(a),val(a)<1?3:1)}</span></button>`).join('') }
+$('cdim').onclick=e=>{const b=e.target.closest('button');if(b){dim=b.dataset.d;reparto()}};$('cmed').onclick=e=>{const b=e.target.closest('button');if(b){med=b.dataset.m;reparto()}};
+$('c2').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;limpia();if(dim=='p')$('fp').value=Object.keys(P).find(x=>P[x]==k);else if(dim=='cu')$('fc').value=k;else if(dim=='t')$('ft').value=k;else $('fm').value=k;refr();verTabla()};
+
+/* ---------- arranque ---------- */
+function titulares(){ const q=pl($('tq').value),a=[...T].filter(([k,t])=>!q||pl(t.n).includes(q)).sort((x,y)=>y[1].l.length-x[1].l.length||sv(y[1].l)-sv(x[1].l)),n=todosT||q?a.length:18;
+  $('tl').innerHTML=a.slice(0,n).map(([k,t])=>`<a href="#t-${k}"><span>${esc(t.n)}</span><small>${t.l.length} · ${hay(t.l)?qv(sv(t.l)):'sin dato'}</small></a>`).join('')||'<p>Ningún titular con ese nombre.</p>';$('tm').hidden=a.length<=n }
+$('tq').oninput=titulares;$('tm').onclick=()=>{todosT=true;titulares()};
+const fe=s=>s.split('-').reverse().join('/');
+(async()=>{ try{
+  const j=async n=>{const r=await fetch('data/'+n+'.json');if(!r.ok)throw 0;return r.json()};
+  const[d,m,z,pr,co]=await Promise.all(['inventario','municipios','concentraciones','provincias','comprobado'].map(j));
+  D=d;M=m;Z=z;
+  D.forEach(d=>{d.bus=pl([d.n,d.mn,d.loc,d.maf,d.r,d.ti,d.pm].join(' '));if(d.ti&&d.ti!='Titular particular'){const k=tk(d.ti);T.has(k)||T.set(k,{n:d.ti,l:[]});T.get(k).l.push(d)}});
+  pr.forEach(([id,n,p])=>{const q=L.polygon(rel(p).map(r=>[r]),{pane:'tierra',fillColor:'#F6F1E4',color:'#8E9C92',interactive:false}).addTo(tierra);poly.push(q)});
+  const c={'05':[40.76,-4.85],'09':[42.18,-3.3],'24':[42.95,-5.75],'34':[42.44,-4.76],'37':[41.0,-6.1],'40':[41.22,-3.98],'42':[41.65,-2.5],'47':[41.68,-4.9],'49':[41.72,-6.15]};
+  for(const i in c)L.marker(c[i],{interactive:false,keyboard:false,icon:L.divIcon({className:'pvn',html:P[i],iconSize:[80,18]})}).addTo(nombres);
+  if(PREV)$('cap').textContent+=' El satélite, el topográfico y las zonas regables solo funcionan en la web publicada, no en esta vista previa.';
+  const op=(i,t,a)=>$(i).innerHTML=`<option value="">${t}</option>`+a.map(([v,n])=>`<option value="${esc(v)}">${esc(n)}</option>`).join('');
+  op('fp','Todas',Object.entries(P).sort((a,b)=>a[1].localeCompare(b[1],'es')));op('fc','Todas',[...new Set(D.map(d=>d.cu))].sort().map(x=>[x,x]));op('ft','Todos',[...new Set(D.map(d=>mat(d.t)))].sort((a,b)=>a.localeCompare(b,'es')).map(x=>[x,x]));op('fm','Todos',[...new Set(D.map(d=>d.pm).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es')).map(x=>[x,x]));
+  const u=k=>D.filter(d=>umbral(d)==k).length,tot=sv(D),big=D.filter(d=>d.v&&!cifra(d)).sort((a,b)=>b.v-a.v),pc=n=>Math.round(sv(big.slice(0,n))/tot*100);
+  $('kpi').innerHTML=[[D.length,'infraestructuras'],[nf(tot,1),'hm³ de capacidad conocida'],[u('si'),'superan 5 m de altura o 100.000 m³']].map(([b,s])=>`<div><b>${b}</b><small>${s}</small></div>`).join('');
+  $('stamp').textContent='Inventario de la Junta de Castilla y León, preparado el '+fe(co.fecha)+'.';
+  $('ub').innerHTML=[['si','lo superan'],['no','no lo superan'],['nd','no se puede saber: faltan la altura, la capacidad o las dos']].map(([k,t])=>`<div class="big"><b class="num">${u(k)}</b><span>${t}. <button class="lk" data-u="${k}">Verlas</button></span></div>`).join('');
+  $('ub').onclick=e=>{const k=e.target.dataset.u;if(k){limpia();$('fu').value=k;refr();verTabla()}};
+  const ba=D.filter(d=>d.g=='balsa'),sa=D.filter(soloAlt).length,du=D.filter(cifra);$('ch').textContent=`Dos presas concentran el ${pc(2)} % de la capacidad`;
+  $('ubn').textContent=`De las ${u('si')} que lo superan, ${sa} son balsas que lo hacen solo por la altura, y ahí la norma la mide desde el pie del talud exterior, no desde la cimentación como el inventario: algunas podrían quedarse por debajo.`;
+  $('nos').textContent=` (${du.length} casos, ${nf(du.reduce((s,d)=>s+d.v,0),1)} hm³)`;
+  $('cp').textContent=`Las siete mayores suman el ${pc(7)} % de la capacidad conocida en el inventario. Las ${ba.length} balsas, que son mayoría, solo el ${Math.round(sv(ba)/tot*100)} %.`;
+  $('c1').innerHTML=big.slice(0,12).map(d=>`<button class="hb" data-i="${d.id}"><span>${esc(d.n)}</span><span class="tr"><i style="width:${d.v/big[0].v*100}%;background:${G[d.g][1]}"></i></span><span>${nf(d.v)}</span></button>`).join('');$('c1').onclick=e=>{const b=e.target.closest('button');if(b)location.hash='b-'+b.dataset.i};
+  $('ckey').innerHTML=Object.values(G).map(g=>`<span><i style="background:${g[1]}"></i>${g[0]}</span>`).join('');reparto();
+  $('tp').textContent=`${T.size} titulares distintos, de los que ${[...T.values()].filter(t=>t.n.startsWith('C.R.')).length} son comunidades de regantes (C.R.). El resto son sociedades agrarias (S.A.T.), juntas vecinales o administrativas y ayuntamientos.`;titulares();
+  $('q1').innerHTML=[['Coordenadas','lat'],['Altura','h'],['Longitud de coronación','l'],['Río o toma','r'],['Capacidad','v'],['Superficie','s'],['Fotos y documentos','zz']].map(([n,k])=>[n,D.filter(d=>d[k]!=null&&d[k]!=='').length]).sort((a,b)=>b[1]-a[1]).map(([n,c])=>`<div class="hb" style="cursor:default;background:none"><span>${n}</span><span class="tr"><i style="width:${c/D.length*100}%;background:var(--agua2)"></i></span><span>${c}<small style="font-weight:400;color:var(--mute)">/${D.length}</small></span></div>`).join('');
+  const ma=D.filter(d=>d.av.length),tx={cifras:'Volumen que no encaja con su superficie y altura',municipio:'Coordenadas en otro municipio',posicion:'Dos balsas casi en el mismo punto',provincia:'Provincia equivocada'};$('q2h').textContent=`${ma.length} registros con algo que revisar`;
+  $('q2').innerHTML=Object.entries(tx).map(([k,t])=>{const l=ma.filter(d=>d.av.some(a=>a[0]==k));return l.length?`<p style="border-top:1px solid var(--line);padding-top:10px"><strong>${t} (${l.length}).</strong> ${l.map(d=>aB(d)).join(' · ')}</p>`:''}).join('');
+  pinta();tabla();disp();ruta();
+}catch(e){console.error(e);$('stamp').textContent='No se han podido cargar los datos. Recarga la página; si sigue igual, inténtalo más tarde.'} })();
+}
+</script>
+</body>
+</html>
