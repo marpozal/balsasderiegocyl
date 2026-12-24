@@ -23,7 +23,7 @@ Web de las presas, balsas y azudes de regadío de Castilla y León, con los dato
 | --- | --- |
 | Presas, balsas y azudes, y municipios que riegan | [Inventario de presas y balsas](https://analisis.datosabiertos.jcyl.es/explore/dataset/datospresas/), Junta de Castilla y León (CC BY 4.0) |
 | Obras | [Obras de infraestructuras agrarias](https://agriculturaganaderia.jcyl.es/web/es/desarrollo-rural/obras-infraestructuras-agrarias.html), Consejería de Agricultura, Ganadería y Desarrollo Rural |
-| Balsas para el ganado y los incendios | [Plan de Balsas](https://agriculturaganaderia.jcyl.es/web/es/desarrollo-rural/plan-balsas.html), listado de mayo de 2024 |
+| Balsas para el ganado y los incendios | [Listado de priorización del Plan de Balsas](https://comunicacion.jcyl.es/web/jcyl/binarios/475/791/LISTADO%20PRIORIZACI%C3%93N%20PLAN%20BALSAS.xlsx?blobheader=application%2Fvnd.openxmlformats-officedocument.spreadsheetml.sheet&blobheadername1=Cache-Control&blobheadername2=Expires&blobheadername3=Site&blobheadervalue1=no-store%2Cno-cache%2Cmust-revalidate&blobheadervalue2=0&blobheadervalue3=Portal_SalaPrensa&blobnocache=true) (Excel de la Junta, mayo de 2024) y [página del plan](https://agriculturaganaderia.jcyl.es/web/es/desarrollo-rural/plan-balsas.html) |
 | Fotos aéreas | [PNOA](https://pnoa.ign.es/), Instituto Geográfico Nacional (CC BY 4.0) |
 | Límites municipales y Nomenclátor | Instituto Geográfico Nacional (CC BY 4.0) |
 | Agua por hectárea | [Plan Hidrológico del Duero](https://www.miteco.gob.es/content/dam/miteco/es/agua/temas/planificacion-hidrologica/normativa_ph_duero_tcm30-552973.pdf), apéndice 7.5 |
