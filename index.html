@@ -423,7 +423,7 @@ function pObra(id){ const o=O.find(x=>x.id==id);if(!o)return;const b=o.b.map(i=>
 
 /* Antes y después: dos ortofotos oficiales del IGN con una separación que se arrastra */
 function compara(d,b){ const ys=Y.anios[d.id],caja=b.parentNode;let k=1,a=ys[0],z=ys.at(-1),c=50;
-  const marco=()=>{const w=Math.max(d.g=='azud'?420:480,(d.l||0)*2.4,d.s?Math.sqrt(d.s*1e4)*3:0)*k,x=w/2/(111320*Math.cos(d.lat*Math.PI/180)),y=w*.375/111100;return[d.lon-x,d.lat-y,d.lon+x,d.lat+y].map(v=>v.toFixed(6)).join()};
+  const marco=()=>{const q=d.s?Math.sqrt(d.s*1e4):0,w=Math.max(420,q*3.1,Math.min((d.l||0)*(d.g=='balsa'?.9:2.4),q?q*6:1e4))*k,x=w/2/(111320*Math.cos(d.lat*Math.PI/180)),y=w*.375/111100;return[d.lon-x,d.lat-y,d.lon+x,d.lat+y].map(v=>v.toFixed(6)).join()};
   const foto=y=>'https://www.ign.es/wms/pnoa-historico?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS='+Y.capas[y]+'&STYLES=&SRS=EPSG:4326&BBOX='+marco()+'&WIDTH=900&HEIGHT=675&FORMAT=image/jpeg';
   const op=v=>ys.map(y=>`<option ${y==v?'selected':''}>${y}</option>`).join('');
   caja.innerHTML=`<div class="ad" id="ad" style="--c:50%"><img alt=""><img alt=""><u></u><b style="left:8px"></b><b style="right:8px"></b><input type="range" min="0" max="100" value="50" aria-label="Separación entre las dos fotos"><p id="adm" class="mute" aria-live="polite"></p></div>
