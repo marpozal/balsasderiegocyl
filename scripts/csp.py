@@ -5,7 +5,6 @@ Uso: python3 scripts/csp.py _site/index.html"""
 import base64, hashlib, re, sys
 ruta = sys.argv[1]
 html = open(ruta, encoding="utf-8").read()
-html = re.sub(r'<meta name="claude:search"[^>]*>\n', "", html)  # solo sirve en la vista previa
 if 'http-equiv="Content-Security-Policy"' in html:
     sys.exit("ERROR: la página ya trae una política de seguridad")
 sc = re.findall(r"<script>(.*?)</script>", html, flags=re.S)
