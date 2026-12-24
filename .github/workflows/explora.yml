@@ -1,0 +1,20 @@
+name: Prueba de fuentes (temporal)
+on:
+  push:
+    branches: [balsas/obras-fuentes]
+    paths: ["prueba/**"]
+permissions: {}
+jobs:
+  leer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - run: python3 scripts/ortofotos.py & python3 prueba/explora.py; wait
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add prueba data
+          git diff --cached --quiet || { git commit -m "Prueba: fuentes leídas"; git push; }
