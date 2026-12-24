@@ -14,20 +14,37 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  datos:
+  datos:   # al subir cambios se publica lo que ya hay en data/; las fuentes se leen una vez al mes o a mano
+    if: github.event_name != 'push'
     runs-on: ubuntu-latest
+    timeout-minutes: 40
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
-      - name: Descargar y preparar los datos
+      - name: Inventario de presas y balsas
+        id: inventario
+        continue-on-error: true   # cada fuente va por su cuenta: si una falla, se guardan las demás
         run: python3 scripts/construir.py
+      - name: Obras de la Junta
+        id: obras
+        continue-on-error: true
+        run: python3 scripts/obras.py
+      - name: Años con ortofoto del IGN
+        id: fotos
+        continue-on-error: true
+        run: python3 scripts/ortofotos.py
       - name: Guardar si han cambiado
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/
           git diff --cached --quiet || { git commit -m "Datos actualizados"; git push; }
+      - name: Avisar si alguna fuente ha fallado
+        if: contains(steps.*.outcome, 'failure')
+        run: |
+          echo "::error::Alguna fuente no se ha podido leer. La web sigue con sus últimos datos buenos."
+          exit 1
 
   publicar:
     needs: datos

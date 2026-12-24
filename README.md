@@ -7,12 +7,26 @@ Web de las presas, balsas y azudes de regadío de Castilla y León, con los dato
 ## Qué hay en la carpeta
 
 - `index.html`: la web entera (diseño, mapa, buscador, fichas, gráficos).
-- `data/`: datos generados por `scripts/construir.py`. No se editan a mano.
-- `scripts/construir.py`: descarga el inventario del portal, limpia la escritura de los nombres, calcula el municipio por coordenadas, pasa las UTM de ED50 a ETRS89, marca los datos que no encajan y lo cruza con las zonas de Concentra CyL.
+- `data/`: datos generados por los scripts. No se editan a mano.
+- `scripts/construir.py`: descarga el inventario del portal, limpia la escritura de los nombres, calcula el municipio por coordenadas, busca qué municipios riega cada infraestructura, pasa las UTM de ED50 a ETRS89, marca los datos que no encajan y lo cruza con las zonas de Concentra CyL.
+- `scripts/obras.py`: lee las fichas de obra de la Junta que tienen que ver con presas y balsas. Copia sus datos tal cual. La tabla `OBRAS` dice, a mano y según el texto de cada ficha, con qué infraestructura tiene que ver cada una.
+- `scripts/ortofotos.py`: comprueba de qué años hay foto aérea del IGN sobre cada infraestructura, para el «antes y después».
+- `scripts/plan_balsas.py`: convierte el Excel del Plan de Balsas en `data/plan-balsas.json`. Se usa a mano, solo cuando salga un listado nuevo.
 - `scripts/csp.py`: añade la política de seguridad al publicar.
 - `404.html`: página para direcciones que no existen.
 - `lib/`: Leaflet 1.9.4 (licencia BSD-2). `fonts/`: Fraunces y Source Sans 3 (licencia OFL).
-- `.github/workflows/publicar.yml`: comprueba los datos el día 3 de cada mes y publica. También se ejecuta al subir cambios.
+- `.github/workflows/publicar.yml`: publica al subir cambios. El día 3 de cada mes, y cuando se lanza a mano, antes vuelve a leer las fuentes.
+
+## De dónde salen los datos
+
+| Dato | Fuente oficial |
+| --- | --- |
+| Presas, balsas y azudes, y municipios que riegan | [Inventario de presas y balsas](https://analisis.datosabiertos.jcyl.es/explore/dataset/datospresas/), Junta de Castilla y León (CC BY 4.0) |
+| Obras | [Obras de infraestructuras agrarias](https://agriculturaganaderia.jcyl.es/web/es/desarrollo-rural/obras-infraestructuras-agrarias.html), Consejería de Agricultura, Ganadería y Desarrollo Rural |
+| Balsas para el ganado y los incendios | [Plan de Balsas](https://agriculturaganaderia.jcyl.es/web/es/desarrollo-rural/plan-balsas.html), listado de mayo de 2024 |
+| Fotos aéreas | [PNOA](https://pnoa.ign.es/), Instituto Geográfico Nacional (CC BY 4.0) |
+| Límites municipales y Nomenclátor | Instituto Geográfico Nacional (CC BY 4.0) |
+| Agua por hectárea | [Plan Hidrológico del Duero](https://www.miteco.gob.es/content/dam/miteco/es/agua/temas/planificacion-hidrologica/normativa_ph_duero_tcm30-552973.pdf), apéndice 7.5 |
 
 ## Puesta en marcha (una vez)
 
@@ -24,8 +38,11 @@ Web de las presas, balsas y azudes de regadío de Castilla y León, con los dato
 
 - Ninguna cifra se corrige: si algo no encaja, se avisa. Los volúmenes que no encajan con su superficie y altura no se suman en los totales.
 - Los titulares que son personas físicas se publican como «Titular particular». El inventario original no se guarda en el repositorio porque contiene un nombre.
-- Si el portal cambia sus campos o devuelve pocos registros, la actualización se para, GitHub avisa por correo y la web se publica con los últimos datos buenos.
+- Solo se muestran datos de organismos públicos, con enlace a su fuente. Lo que calcula la web se dice donde aparece.
+- Las fotos de las fichas de obra necesitan permiso de la Junta: no se copian, se enlaza a la ficha.
+- `scripts/obras.py` respeta el `robots.txt` de la Junta: lee la página de obras, la primera página de su buscador y las fichas, con una pausa entre una y otra.
+- Cada fuente se lee por su cuenta. Si una falla o cambia de formato, sus datos no se tocan, GitHub avisa por correo y la web se publica con los últimos buenos.
 
 ## Privacidad
 
-Sin cookies ni analítica. Solo se piden imágenes al IGN o a ITACyL si el visitante elige satélite, topográfico o zonas regables.
+Sin cookies ni analítica. Solo se piden imágenes al IGN o a ITACyL si el visitante pide «Ver desde el aire» o «Comparar fotos», o elige satélite, topográfico o zonas regables.
