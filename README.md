@@ -6,7 +6,7 @@ Web de las presas, balsas y azudes de regadío de Castilla y León, con los dato
 
 ## Qué hay en la carpeta
 
-- `index.html`: la web entera (diseño, mapa, buscador, fichas, gráficos).
+- `index.html`: la web entera (diseño, mapa, buscador, fichas, gráficos). Está hecha por vistas, no como una página larga.
 - `data/`: datos generados por los scripts. No se editan a mano.
 - `scripts/construir.py`: descarga el inventario del portal, limpia la escritura de los nombres, calcula el municipio por coordenadas, busca qué municipios riega cada infraestructura, pasa las UTM de ED50 a ETRS89, marca los datos que no encajan y lo cruza con las zonas de Concentra CyL.
 - `scripts/obras.py`: lee las fichas de obra de la Junta que tienen que ver con presas y balsas. Copia sus datos tal cual. La tabla `OBRAS` dice, a mano y según el texto de cada ficha, con qué infraestructura tiene que ver cada una.
@@ -16,6 +16,16 @@ Web de las presas, balsas y azudes de regadío de Castilla y León, con los dato
 - `404.html`: página para direcciones que no existen.
 - `lib/`: Leaflet 1.9.4 (licencia BSD-2). `fonts/`: Fraunces y Source Sans 3 (licencia OFL).
 - `.github/workflows/publicar.yml`: publica al subir cambios. El día 3 de cada mes, y cuando se lanza a mano, antes vuelve a leer las fuentes.
+
+## Direcciones
+
+- Vistas: `#mapa` (la de entrada), `#cifras`, `#umbral`, `#obras`, `#ganado`, `#solicitudes`, `#titulares`, `#fuentes`, `#calidad` y `#metodologia`.
+- Fichas: `#b-` infraestructura, `#m-` municipio (código INE), `#t-` titular y `#o-` obra.
+- Filtros: van en la dirección (`?provincia=37&umbral=si`), así que cualquier búsqueda se puede guardar o compartir.
+
+## Buscadores
+
+La web lleva `<meta name="robots" content="noindex">`: pide a Google y a los demás que no la muestren. Sigue siendo pública para quien tenga la dirección. Para que aparezca, basta con quitar esa línea de `index.html`.
 
 ## De dónde salen los datos
 

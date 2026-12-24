@@ -69,6 +69,8 @@ body[data-v=mapa]{overflow:hidden}body[data-v=mapa] footer{display:none}
 .mbi{display:flex;flex-wrap:wrap;gap:6px 14px}#bcap{display:none}#cap{margin:0;background:rgba(251,248,240,.93);border-radius:4px;padding:3px 9px;font-size:13px;line-height:1.4;color:var(--ink);max-width:min(620px,calc(100% - 250px))}
 .tw{position:absolute;inset:0;z-index:600;overflow:auto;background:var(--bg);padding:0 22px 22px}.tw thead th{position:sticky;top:0;background:var(--bg);z-index:1;box-shadow:0 1px 0 var(--ink)}
 .exp:not([data-m=tabla]) .tw,.solo-m{display:none}
+/* Con la tabla, la lista sobra: en su sitio quedan todos los filtros */
+.exp[data-m=tabla] .tw{top:62px}.exp[data-m=tabla] :is(#map,.mb,#todo){visibility:hidden}.exp[data-m=tabla] :is(#ls,#mf){display:none}.exp[data-m=tabla] #fil{display:grid!important}
 .leaflet-tooltip{font:14px/1.4 "Source Sans 3",sans-serif;background:var(--paper);border:1px solid var(--line);color:var(--ink);max-width:260px;white-space:normal;width:max-content}.leaflet-tooltip b{font:600 16px Fraunces,serif;display:block}
 .romb i{display:block;width:14px;height:14px;background:var(--amber);border:2px solid var(--paper);box-shadow:0 0 2px rgba(0,0,0,.5);transform:rotate(45deg)}
 .pvn{background:none;border:0;box-shadow:none;font:600 13px "Source Sans 3",sans-serif;color:#5D6A62;pointer-events:none}.foto .pvn{color:#fff;text-shadow:0 0 3px #000,0 0 5px #000}.topo .pvn{display:none}
@@ -77,15 +79,18 @@ body[data-v=mapa]{overflow:hidden}body[data-v=mapa] footer{display:none}
 .leaflet-container a{color:var(--agua)}.leaflet-bar a{width:40px!important;height:40px!important;line-height:40px!important}
 @media(max-width:900px){
   :root{--hh:92px}.top{flex-wrap:wrap;gap:0;padding:0;align-content:stretch}.brand{padding-left:16px;font-size:20px;height:48px}.brand svg{width:34px;height:27px}.her{padding-right:16px;font-size:14px;height:48px;display:flex;align-items:center}.tabs{order:3;width:100%;height:44px;padding:0 4px}
-  .exp{display:flex;flex-direction:column}.izq{display:contents}.cab,.rh,.ra{background:var(--paper)}.cab{padding:10px 12px 8px;border:0}.rh{padding:0 12px 8px;border-bottom:1px solid var(--line)}.ra{padding:0 12px 4px}
-  .der,.rl{flex:1}.rl{background:var(--paper)}.it{padding-left:12px;padding-right:12px}.exp[data-m=mapa] .rl,.exp[data-m=mapa] .ra,.exp:not([data-m=mapa]) .der,.solo-d{display:none}.solo-m{display:block}
+  .exp{display:flex;flex-direction:column}.izq{display:contents}.cab,.rh,.ra{background:var(--paper)}.cab{padding:10px 12px 8px;border:0}.rh{padding:0 12px 8px;border-bottom:1px solid var(--line)}.ra{padding:0 12px 4px;column-gap:9px}
+  .der,.rl{flex:1}.rl{background:var(--paper);order:3}.ra{order:2}.der{order:1}.it{padding-left:12px;padding-right:12px}.exp[data-m=mapa] .rl,.exp[data-m=mapa] .ra,.exp:not([data-m=mapa]) .der>:not(.mt),.solo-d{display:none}.solo-m{display:block}
   .rh b{font-size:18px}.mt{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;right:60px;left:0;padding:8px 8px 6px 10px;top:0}.mt::-webkit-scrollbar{display:none}.mt .chip{white-space:nowrap;flex:none;padding:6px 13px}
+  .exp[data-m=mapa] .der{min-height:180px}.exp:not([data-m=mapa]) .der{flex:none;background:var(--paper)}.exp:not([data-m=mapa]) .mt{position:static}
   #bcap{display:inline-flex}.mb{left:10px;bottom:30px}.mb:not(.on) .mbi,.mb:not(.on) #cap:not(.al){display:none}.mbi{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:10px;max-width:340px}.mbi .chip{box-shadow:none}#cap{max-width:none}
 }
 @media(max-width:560px){.pvn{font-size:11px!important}}
+/* Móvil tumbado: menos cabecera, para dejar sitio al mapa */
+@media(min-width:600px) and (max-width:900px) and (max-height:520px){:root{--hh:48px}.top{flex-wrap:nowrap}.tabs{order:0;flex:1;width:auto;min-width:0;height:48px}.her{display:none}.cab{display:flex;flex-wrap:wrap;gap:0 8px}.cab .bq{flex:1;margin:0}.cab .fil,.cab .pill{width:100%}.cab .fil{margin-top:8px}}
 
 /* Tablas, gráficos y listas */
-table{border-collapse:collapse;width:100%;font-size:15px}th{text-align:left;font-size:13px;color:var(--mute);vertical-align:middle}th button{border:0;background:none;padding:10px 0;font-weight:600;cursor:pointer;text-align:inherit;min-height:44px}td,th{padding:9px 10px 9px 0;border-bottom:1px solid var(--soft)}.r{text-align:right}
+table{border-collapse:collapse;width:100%;font-size:15px}th{text-align:left;font-size:13px;color:var(--mute);vertical-align:middle}th button{border:0;background:none;padding:10px 0;font-weight:600;cursor:pointer;text-align:inherit;min-height:44px}td,th{padding:9px 10px 9px 0;border-bottom:1px solid var(--soft)}.r{text-align:right}.tw td.r{white-space:nowrap}.tw td,.tw th{padding-right:16px}
 td a{font-weight:600}.pt{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px}.w{color:var(--amber);font-weight:600;white-space:nowrap}td input{width:20px;height:20px;accent-color:var(--agua)}
 .v .fil{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:18px 0}.exp .fil{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px;margin:0}
 @media(max-width:900px){.v .fil{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -374,7 +379,7 @@ function puntear(a){ puntos.clearLayers();
     const p=L.circleMarker([d.lat,d.lon],{radius:rad(d),color:d.v?'#FBF8F0':c,weight:d.v?1.4:2.2,fillColor:d.v?c:'#FBF8F0',fillOpacity:d.v?.86:.75}).bindTooltip(`<b>${esc(d.n)}</b>${lugar(d)}<br>${vol(d)}${d.h?' · '+nf(d.h)+' m de altura':''}`).on('click',()=>{location.hash='b-'+d.id});p.d=d;p.addTo(puntos)}) }
 function anillo(d){ marca.clearLayers();nota='';leyenda();L.circleMarker([d.lat,d.lon],{radius:rad(d)+9,color:'#C77A1E',weight:3,fill:false,interactive:false}).addTo(marca) }
 // Lleva al mapa sin perder la ficha: en pantallas anchas sigue a la izquierda; en el móvil se cierra
-function enMapa(){ if(vista!='mapa')muestra('mapa');if(modo!='mapa')ponModo('mapa');if(!ANCHO.matches||$('dw').classList.contains('an'))cerrar();acomoda();marca.clearLayers();nota='' }
+function enMapa(){ if(vista!='mapa'){muestra('mapa');if(abierta())recuerda()}if(modo!='mapa')ponModo('mapa');if(!ANCHO.matches||$('dw').classList.contains('an'))cerrar();acomoda();marca.clearLayers();nota='' }
 function irA(d){ enMapa();fondo('sat');anillo(d);const p=L.latLng(d.lat,d.lon);encuadra(L.latLngBounds(p,p),{maxZoom:16,paddingTopLeft:[0,0],paddingBottomRight:[0,0]}) }
 
 /* ---------- filtros y tabla ---------- */
@@ -394,11 +399,11 @@ function tabla(){ vis=F();const f=orden;
   $('rt').innerHTML=vis.length?`<b>${vis.length}</b> de ${D.length} infraestructuras<br>${hay(vis)?qv(sv(vis))+' de capacidad conocida':'Sin capacidad fiable'}`:'<b>Ninguna</b> cumple estos filtros';
   $('ls').innerHTML=vis.map(d=>`<li><a class="it" href="#b-${d.id}" data-i="${d.id}"><i class="pt" style="background:${G[d.g][1]}"></i><strong>${esc(d.n)}</strong><span class="num">${d.v==null?'—':vol(d)}</span><small>${lugar(d)}${d.h?` · ${nf(d.h)} m de altura`:''}${orden=='s'&&d.s?` · ${nf(d.s)} ha`:''}${orden=='ti'&&d.ti?` · ${esc(d.ti)}`:''}${d.av.length?' <span class="w">⚠ revisar</span>':''}</small></a></li>`).join('')||'<li class="va">Quita algún filtro para ver resultados.</li>';
   $('ord').value=(desc?'-':'')+orden;if($('ord').selectedIndex<0)$('ord').value='';
-  $('th').innerHTML=COL.map(([k,n])=>`<th class="${'vhs'.includes(k)?'r':''}" aria-sort="${k==orden?desc?'descending':'ascending':'none'}"><button data-o="${k}">${n}${k==orden?desc?' ↓':' ↑':''}</button></th>`).join('')+'<th class="r">Comparar</th>';
+  $('th').innerHTML=COL.map(([k,n])=>`<th class="${'vhs'.includes(k)?'r':''}" aria-sort="${k==orden?desc?'descending':'ascending':'none'}"><button data-o="${k}">${n}${k==orden?desc?'&nbsp;↓':'&nbsp;↑':''}</button></th>`).join('')+'<th class="r">Comparar</th>';
   $('tb').innerHTML=vis.map(d=>`<tr><td><i class="pt" style="background:${G[d.g][1]}"></i>${aB(d)}${d.av.length?' <span class="w">⚠ revisar</span>':''}</td><td>${esc(d.mn)}</td><td>${P[d.p]}</td><td>${esc(d.ti||'—')}</td><td class="r">${d.v==null?'—':vol(d)}</td><td class="r">${nf(d.h)}</td><td class="r">${nf(d.s)}</td><td class="r"><input type="checkbox" data-c="${d.id}" aria-label="Comparar ${esc(d.n)}" ${sel.has(d.id)?'checked':''}></td></tr>`).join('');
   $('gchips').innerHTML=`<button class="chip" data-g="" aria-pressed="${!grupo}">Todas</button>`+Object.entries(G).map(([k,g])=>`<button class="chip" data-g="${k}" aria-pressed="${grupo==k}"><i style="background:${g[1]}"></i>${g[0]}</button>`).join('');
   puntear(vis);const nf0=FI.filter(i=>i!='fq'&&i!='fp'&&$(i).value).length;$('mf').textContent=nf0?`Más filtros (${nf0})`:'Más filtros';$('limpia').hidden=!(nf0||$('fq').value||$('fp').value||grupo||tit);sugiere();
-  pinta();try{const q=consulta();if(q!=location.search)history.replaceState(null,'',location.pathname+q+location.hash)}catch(e){} }
+  pinta();try{const q=consulta();if(q!=location.search)history.replaceState(history.state,'',location.pathname+q+location.hash)}catch(e){} }
 const FI=['fq','fp','fc','ft','fv','fu','fm','fa'];
 // Al filtrar, el mapa se acerca a lo que queda; los tipos y el orden no lo mueven
 const centra=()=>{const p=$('fp').value,q=p&&!tit&&!$('fq').value;encuadra(!vis.length||vis.length==D.length?null:q?provs[p].getBounds():L.latLngBounds(vis.map(d=>[d.lat,d.lon])).pad(.08),{maxZoom:11})};
@@ -409,7 +414,7 @@ $('gchips').onclick=e=>{const b=e.target.closest('button');if(b){grupo=b.dataset
 $('th').onclick=e=>{const b=e.target.closest('button');if(!b)return;const o=b.dataset.o;desc=o==orden?!desc:'vhs'.includes(o);orden=o;tabla()};
 $('ord').onchange=()=>{const o=$('ord').value;desc=o[0]=='-';orden=o.replace('-','');tabla();$('rl').scrollTop=0};
 $('mf').onclick=()=>{const s=$('fil').hidden;$('fil').hidden=!s;$('mf').setAttribute('aria-expanded',s)};
-function limpia(){for(const i of FI)$(i).value='';grupo='';tit='';refr()} $('limpia').onclick=limpia;
+function vacia(){for(const i of FI)$(i).value='';grupo=tit=''} function limpia(){vacia();refr()} $('limpia').onclick=limpia;
 // Pasar por la lista señala el punto en el mapa
 const senal=L.circleMarker([0,0],{radius:14,color:'#C77A1E',weight:3,fill:false,interactive:false});
 $('ls').onpointerover=e=>{const i=e.target.closest('.it')?.dataset.i,d=i&&D.find(x=>x.id==i);if(d&&e.pointerType=='mouse')senal.setLatLng([d.lat,d.lon]).setRadius(rad(d)+7).addTo(map)};$('ls').onpointerleave=()=>senal.remove();
@@ -440,7 +445,7 @@ let foco=null;
 // La ficha ocupa el sitio de la lista en «Mapa» (pantallas anchas); en lo demás se abre encima
 const fija=()=>vista=='mapa'&&ANCHO.matches&&!$('dw').classList.contains('an'),abierta=()=>$('dw').classList.contains('open');
 function acomoda(){ const o=abierta(),f=fija(),w=$('dw');$('shade').classList.toggle('open',o&&!f);$('izq').inert=o&&f;w.setAttribute('role',f?'region':'dialog');f?w.removeAttribute('aria-modal'):w.setAttribute('aria-modal','true') }
-function abrir(h,an){ const w=$('dw');if(!abierta())foco=document.activeElement;w.innerHTML='<button class="x" aria-label="Cerrar la ficha"><span aria-hidden="true">← Volver a la lista</span><span aria-hidden="true">✕</span></button>'+h;w.classList.toggle('an',!!an);w.classList.add('open');acomoda();w.scrollTop=0;w.focus({preventScroll:true}) }
+function abrir(h,an){ const w=$('dw');if(!abierta())foco=document.activeElement;w.innerHTML='<button class="x" aria-label="Cerrar la ficha"><span aria-hidden="true">← '+(modo=='tabla'?'Cerrar la ficha':'Volver a la lista')+'</span><span aria-hidden="true">✕</span></button>'+h;w.classList.toggle('an',!!an);w.classList.add('open');acomoda();w.scrollTop=0;w.focus({preventScroll:true}) }
 function oculta(){ if(!abierta())return;$('dw').classList.remove('open','an');acomoda();marca.clearLayers();if(nota){nota='';leyenda()}$('her').href=CC }
 function cerrar(){ oculta();if(/^#[btmo]-/.test(location.hash)){try{history.replaceState(null,'',location.pathname+location.search+(vista=='mapa'?'':'#'+vista))}catch(e){location.hash=vista}}foco?.focus?.({preventScroll:true});foco=null }
 $('shade').onclick=cerrar;
@@ -516,9 +521,12 @@ $('dw').onclick=e=>{const b=e.target.closest('button,a');if(!b)return;const s=b.
   else if(s.ri){const d=D.find(x=>x.id==s.ri);resalta(riega(d),d,`En azul, los municipios que riega «${d.n}» según el inventario.`)}else if(s.mm)resalta([s.mm],null,`En azul, el término de ${mun(s.mm)}.`);
   else if('pr'in s)print();
   else if(s.cp){const d=D.find(x=>x.id==s.cp);navigator.clipboard?.writeText(d.lat+', '+d.lon).then(()=>b.textContent='Copiadas',()=>b.textContent=d.lat+', '+d.lon)}
-  else if(s.tv){for(const i of FI)$(i).value='';grupo='';tit=s.tv;cerrar();refr();ve('mapa')}};
+  else if(s.tv){vacia();tit=s.tv;cerrar();refr();ve('mapa')}};
+// Atrás y adelante recuperan los filtros y la vista desde la que se abrió cada ficha
+const recuerda=()=>{try{history.replaceState({v:vista},'')}catch(e){}};
+addEventListener('popstate',()=>{if(D.length&&location.search!=consulta()){vacia();orden='v';desc=true;lee();refr()}});
 function ruta(){ const h=location.hash.slice(1),m=/^([btmo])-(.+)$/.exec(h);
-  if(m){if(m[1]=='b'){const d=D.find(x=>x.id==m[2]);if(d)ficha(d)}else if(m[1]=='t')pTit(m[2]);else if(m[1]=='o')pObra(m[2]);else pMun(m[2]);return}
+  if(m){const v=history.state?.v;if(!(v in VIS))recuerda();else if(v!=vista)muestra(v);if(m[1]=='b'){const d=D.find(x=>x.id==m[2]);if(d)ficha(d)}else if(m[1]=='t')pTit(m[2]);else if(m[1]=='o')pObra(m[2]);else pMun(m[2]);return}
   const v=h in VIS?h:!h||h=='buscar'?'mapa':'';if(v){oculta();if(v!=vista)muestra(v)} }
 addEventListener('hashchange',ruta);
 
