@@ -3,7 +3,7 @@
 
 Fuentes:
   - «Inventario de presas y balsas», datos abiertos de la Junta de Castilla y León (CC BY 4.0).
-  - Límites municipales del IGN y cruce zona-municipio, ya preparados en el repositorio concentracyl.
+  - Límites municipales y Nomenclátor (NGMEP) del IGN, y cruce zona-municipio, ya preparados en el repositorio concentracyl.
 
 Uso:
   python3 scripts/construir.py                                   # descarga todo
@@ -11,10 +11,11 @@ Uso:
 
 Si los datos no superan las comprobaciones, no toca data/ y termina con error.
 """
-import argparse, json, math, os, re, sys, unicodedata, urllib.request
+import argparse, csv, json, math, os, re, sys, unicodedata, urllib.request
 from datetime import date
 
 PORTAL = "https://analisis.datosabiertos.jcyl.es/api/explore/v2.1/catalog/datasets/datospresas/exports/json"
+FICHA_PORTAL = "https://analisis.datosabiertos.jcyl.es/api/explore/v2.1/catalog/datasets/datospresas"
 CONCENTRA = "https://raw.githubusercontent.com/marpozal/concentracyl/main/data/"
 SALIDA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data")
 # Proyección del dibujo municipal: x = (lon-LON0)*K*ESC ; y = (LAT0-lat)*ESC.
@@ -41,6 +42,14 @@ COMUNES = set("""derivación regadío regulación riego acumulación decantació
 garganta canal paraje finca experimental asociado asociada artificial intermedia sobrantes escorrentía cuenca superior agua aguas pluviales sobrante
 subterráneas afluente acequia manantial manantiales cauce cabecera tramo encauzado pequeño diversos comunidad regantes general fuente procede molino""".split())
 
+# «Municipios afectados por la transformación»: nombres abreviados o escritos de otra forma que solo pueden ser un sitio
+# (municipio según el Nomenclátor del IGN). Los que dejan duda no se enlazan.
+RIEGA = {"aldeanueva de codonal": "40010", "aldehuela": "05010", "arabayona": "37031", "barriga": "09908", "bascones": "34135", "cabia": "09063",
+         "castresana": "09908", "congosta de vidriales": "49018", "curiel": "47059", "el losar": "05112", "fresnillos de las duenas": "09131",
+         "helecha": "34135", "la carrera de avila": "05051", "lastra de teza": "09908", "madridanos y su anejo bamba": "49103", "mambliga": "09908",
+         "oteo": "09209", "pomar": "34135", "puerto de castilla": "05192", "riba": "09415", "ribas de campo": "34155", "san llorente": "09211",
+         "siete iglesias": "37310", "tamara": "34180", "teza": "09908", "valdearcos": "47180", "valle de losa (villabasil de losa)": "09908",
+         "valle de valdelucio (fuencaliente valdelucio)": "09415", "villaren": "34135"}
 
 PREP = {"de", "del", "en", "sobre", "y", "a", "para", "por", "con", "al"}
 
@@ -144,13 +153,50 @@ def utm30(lon, lat):
     return round(x), round(y)
 
 
-def leer(ruta_o_url):
+def texto(ruta_o_url):
     if os.path.exists(ruta_o_url):
         with open(ruta_o_url, encoding="utf-8") as f:
-            return json.load(f)
+            return f.read()
     req = urllib.request.Request(ruta_o_url, headers={"User-Agent": "Balsas de Riego CyL (comprobacion mensual)"})
     with urllib.request.urlopen(req, timeout=120) as r:
-        return json.load(r)
+        return r.read().decode("utf-8")
+
+
+def leer(ruta_o_url):
+    return json.loads(texto(ruta_o_url))
+
+
+def llano(s):
+    return re.sub(r"[\s-]+", " ", unicodedata.normalize("NFD", s.lower()).encode("ascii", "ignore").decode()).strip()
+
+
+def riega(maf, lat, lon, muni, entidades):
+    """«A, B y C» → [[nombre como está en el inventario, código INE o ""], …]"""
+    km = lambda q: math.hypot((q[1] - lat) * 111.2, (q[2] - lon) * 111.2 * math.cos(math.radians(lat)))
+    centro = {q[0]: q for l in muni.values() for q in l}
+    out = []
+    for t in re.split(r"\s*[,;/]\s*|\s+y\s+(?=[A-ZÁÉÍÓÚÑ])", maf):
+        t = t.strip(" .")
+        if not t:
+            continue
+        k = llano(t)
+        c = sorted((km(q), q[0]) for q in muni.get(k, []) if km(q) < 45)
+        if not c and k in RIEGA and km(centro[RIEGA[k]]) < 45:
+            c = [(0, RIEGA[k])]
+        if not c:
+            c = sorted((km(q), q[0]) for q in entidades.get(k, []) if km(q) < 25)
+        out.append([t[:1].upper() + t[1:], c[0][1] if c else ""])
+    return out
+
+
+def fecha_portal():
+    """Cuándo actualizó la Junta el inventario, según la ficha del conjunto de datos."""
+    try:
+        m = leer(FICHA_PORTAL)["metas"]["default"]
+        return (m.get("modified") or m.get("data_processed") or "")[:10]
+    except Exception as e:
+        print("::warning::Sin fecha de actualización del portal:", e)
+        return ""
 
 
 def fallo(m):
@@ -187,6 +233,11 @@ def main():
     if falta:
         fallo("han cambiado los campos del portal: faltan " + ", ".join(sorted(falta)))
     dib, vin, zon = leer(base + "municipios-dibujo.json"), leer(base + "vinculos.json"), leer(base + "zonas.json")
+    muni, entidades = {}, {}
+    for e in csv.DictReader(texto(base + "../fuentes/ngmep/entidades-cyl.csv").splitlines()):
+        (muni if e["tipo"] == "Municipio" else entidades).setdefault(llano(e["nombre"]), []).append((e["codmun"], float(e["lat"]), float(e["lon"])))
+    if len(muni) < 2000:
+        fallo("faltan municipios en el Nomenclátor del IGN")
     munis = [dict(m, an=anillos(m["d"])) for m in dib["municipios"]]
     for m in munis:
         xs, ys = [p[0] for r in m["an"] for p in r], [p[1] for r in m["an"] for p in r]
@@ -229,8 +280,9 @@ def main():
             av.append(["municipio", "El inventario la asigna a %s, pero sus coordenadas caen en %s, a %s km de ese término." % (decl[0]["nombre"], m["nombre"], ("%.1f" % lejos).replace(".", ","))])
         # Las UTM del inventario están en ED50 (unos 230 m de diferencia con ETRS89); las geográficas son correctas.
         ex, ey = utm30(lon, lat)
-        filas.append({"id": i, "n": nombre, "g": grupo(r["tipo_de_presa_balsa"]), "t": frase(r["tipo_de_presa_balsa"]), "p": pr,
-                      "m": m["id"], "mn": m["nombre"], "li": round(linde, 2), "loc": loc, "maf": titulo(r["municipios_afectados_por_la_transformacion"]),
+        maf = titulo(r["municipios_afectados_por_la_transformacion"])
+        filas.append({"id": i, "n": nombre, "no": r["nombre_de_la_presa_balsa"], "g": grupo(r["tipo_de_presa_balsa"]), "t": frase(r["tipo_de_presa_balsa"]), "p": pr,
+                      "m": m["id"], "mn": m["nombre"], "li": round(linde, 2), "loc": loc, "maf": maf, "mr": riega(maf, lat, lon, muni, entidades),
                       "ti": particular(r["titular_de_la_presa_balsa"]), "co": particular(r["titular_de_la_concesion"]), "pm": particular(r["promotor"]),
                       "cu": titulo(r["cuenca_hidrografica"]), "r": natural(r["rio"]), "v": v, "s": s, "h": h, "l": l or None,
                       "lon": round(lon, 6), "lat": round(lat, 6), "ux": r["coordenadas_utm_x"], "uy": r["coordenadas_utm_y"], "ex": ex, "ey": ey, "av": av})
@@ -246,7 +298,7 @@ def main():
     it, ii, iff = c.index("titulo"), c.index("id"), c.index("fase")
     zt = {str(z[ii]): (titulo(z[it]), z[iff]) for z in zon["zonas"]}
     con = {}
-    usados = {f["m"] for f in filas}
+    usados = {f["m"] for f in filas} | {q[1] for f in filas for q in f["mr"]}
     for zid, vs in vin["zonas"].items():
         for q in vs:
             if q["codmun"] in usados and zid in zt and [zid, zt[zid][0]] not in con.setdefault(q["codmun"], []):
@@ -266,7 +318,7 @@ def main():
     guarda("municipios.json", "[\n" + ",\n".join(js([m["id"], m["nombre"], m["cx"], m["cy"]]) for m in munis) + "\n]\n")
     guarda("lindes.json", js([m["d"] for m in munis]))
     guarda("provincias.json", js([[p["id"], PROV[p["id"]], p["d"]] for p in dib["provincias"]]))
-    guarda("comprobado.json", js({"fecha": date.today().isoformat(), "registros": len(filas), "concentra": zon.get("actualizado")}))
+    guarda("comprobado.json", js({"fecha": date.today().isoformat(), "registros": len(filas), "portal": "" if os.path.exists(a.archivo) else fecha_portal(), "concentra": zon.get("actualizado")}))
     print(len(filas), "registros ·", sum(bool(f["av"]) for f in filas), "con aviso ·", len(con), "municipios con concentraciones")
 
 

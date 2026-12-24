@@ -12,7 +12,9 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
-      - run: python3 scripts/ortofotos.py & python3 prueba/explora.py; wait
+      - run: python3 prueba/explora.py
+      - run: python3 scripts/construir.py
+      - run: python3 scripts/obras.py
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
