@@ -86,8 +86,10 @@ body[data-v=mapa]{overflow:hidden}body[data-v=mapa] footer{display:none}
   #bcap{display:inline-flex}.mb{left:10px;bottom:30px}.mb:not(.on) .mbi,.mb:not(.on) #cap:not(.al){display:none}.mbi{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:10px;max-width:340px}.mbi .chip{box-shadow:none}#cap{max-width:none}
 }
 @media(max-width:560px){.pvn{font-size:11px!important}}
+/* Móvil muy estrecho o con la pantalla ampliada: el nombre y el enlace caben en una sola fila */
+@media(max-width:359.98px){.brand{padding-left:10px;font-size:17px;gap:7px}.brand svg{width:28px;height:23px}.her{padding-right:10px;font-size:12.5px}}
 /* Móvil tumbado: menos cabecera, para dejar sitio al mapa */
-@media(min-width:600px) and (max-width:900px) and (max-height:520px){:root{--hh:48px}.top{flex-wrap:nowrap}.tabs{order:0;flex:1;width:auto;min-width:0;height:48px}.her{display:none}.cab{display:flex;flex-wrap:wrap;gap:0 8px}.cab .bq{flex:1;margin:0}.cab .fil,.cab .pill{width:100%}.cab .fil{margin-top:8px}}
+@media(min-width:600px) and (max-width:900px) and (max-height:520px){:root{--hh:48px}.top{flex-wrap:nowrap}.tabs{order:0;flex:1;width:auto;min-width:0;height:48px}.her{font-size:13px;white-space:nowrap;flex:none;padding:0 12px 0 8px}.brand{font-size:18px;padding-left:12px;flex:none}.cab{display:flex;flex-wrap:wrap;gap:0 8px}.cab .bq{flex:1;margin:0}.cab .fil,.cab .pill{width:100%}.cab .fil{margin-top:8px}}
 
 /* Tablas, gráficos y listas */
 table{border-collapse:collapse;width:100%;font-size:15px}th{text-align:left;font-size:13px;color:var(--mute);vertical-align:middle}th button{border:0;background:none;padding:10px 0;font-weight:600;cursor:pointer;text-align:inherit;min-height:44px}td,th{padding:9px 10px 9px 0;border-bottom:1px solid var(--soft)}.r{text-align:right}.tw td.r{white-space:nowrap}.tw td,.tw th{padding-right:16px}
@@ -447,7 +449,7 @@ const fija=()=>vista=='mapa'&&ANCHO.matches&&!$('dw').classList.contains('an'),a
 function acomoda(){ const o=abierta(),f=fija(),w=$('dw');$('shade').classList.toggle('open',o&&!f);$('izq').inert=o&&f;w.setAttribute('role',f?'region':'dialog');f?w.removeAttribute('aria-modal'):w.setAttribute('aria-modal','true') }
 function abrir(h,an){ const w=$('dw');if(!abierta())foco=document.activeElement;w.innerHTML='<button class="x" aria-label="Cerrar la ficha"><span aria-hidden="true">← '+(modo=='tabla'?'Cerrar la ficha':'Volver a la lista')+'</span><span aria-hidden="true">✕</span></button>'+h;w.classList.toggle('an',!!an);w.classList.add('open');acomoda();w.scrollTop=0;w.focus({preventScroll:true}) }
 function oculta(){ if(!abierta())return;$('dw').classList.remove('open','an');acomoda();marca.clearLayers();if(nota){nota='';leyenda()}$('her').href=CC }
-function cerrar(){ oculta();if(/^#[btmo]-/.test(location.hash)){try{history.replaceState(null,'',location.pathname+location.search+(vista=='mapa'?'':'#'+vista))}catch(e){location.hash=vista}}foco?.focus?.({preventScroll:true});foco=null }
+function cerrar(){ oculta();if(/^#([btmo]-|cerca$)/.test(location.hash)){try{history.replaceState(null,'',location.pathname+location.search+(vista=='mapa'?'':'#'+vista))}catch(e){location.hash=vista}}foco?.focus?.({preventScroll:true});foco=null }
 $('shade').onclick=cerrar;
 ANCHO.onchange=()=>{if(ANCHO.matches?modo=='lista':modo=='tabla')ponModo(ANCHO.matches?'mapa':'lista');acomoda()};
 addEventListener('keydown',e=>{if(!$('dw').classList.contains('open'))return;if(e.key=='Escape')cerrar();
@@ -526,8 +528,9 @@ $('dw').onclick=e=>{const b=e.target.closest('button,a');if(!b)return;const s=b.
 const recuerda=()=>{try{history.replaceState({v:vista},'')}catch(e){}};
 addEventListener('popstate',()=>{if(D.length&&location.search!=consulta()){vacia();orden='v';desc=true;lee();refr()}});
 function ruta(){ const h=location.hash.slice(1),m=/^([btmo])-(.+)$/.exec(h);
+  if(h=='cerca'&&yo){if(vista!='mapa')muestra('mapa');cercaDeMi();return}
   if(m){const v=history.state?.v;if(!(v in VIS))recuerda();else if(v!=vista)muestra(v);if(m[1]=='b'){const d=D.find(x=>x.id==m[2]);if(d)ficha(d)}else if(m[1]=='t')pTit(m[2]);else if(m[1]=='o')pObra(m[2]);else pMun(m[2]);return}
-  const v=h in VIS?h:!h||h=='buscar'?'mapa':'';if(v){oculta();if(v!=vista)muestra(v)} }
+  const v=h in VIS?h:!h||h=='buscar'||h=='cerca'?'mapa':'';if(v){oculta();if(v!=vista)muestra(v)} }
 addEventListener('hashchange',ruta);
 
 /* ---------- buscador: pueblos y titulares que coinciden, encima de la lista ---------- */
@@ -536,7 +539,12 @@ function sugiere(){ const q=pl($('fq').value.trim()),ini=x=>pl(x).startsWith(q)?
   $('ira').innerHTML=[...mu.map(m=>['m-'+m[0],m[1],'Municipio · '+(P[m[0].slice(0,2)]||'')]),...ti.map(([k,v])=>['t-'+k,v.n,'Titular'])].map(r=>`<li><a class="it" href="#${esc(r[0])}" style="background:var(--sand)"><span></span><strong>${esc(r[1])}</strong><span aria-hidden="true">→</span><small>${esc(r[2])}</small></a></li>`).join('') }
 $('fq').onkeydown=e=>{if(e.key=='Enter'){e.preventDefault();if(!ANCHO.matches){ponModo('lista');$('fq').blur()}else(vis.length==1?$('ls'):$('ira').children.length?$('ira'):$('ls')).querySelector('a')?.click()}};
 $('gps').hidden=!navigator.geolocation;
-$('gps').onclick=()=>{const b=$('gps');b.disabled=true;$('rt').textContent='Buscando tu posición…';navigator.geolocation.getCurrentPosition(p=>{b.disabled=false;tabla();const c=[p.coords.latitude,p.coords.longitude],a=cerca(...c).slice(0,12);abrir(`<h2 id="dt">Las más cercanas a ti</h2>${lsC(a)}<p class="fu">Tu posición no sale de tu navegador.</p>`);if(fija())encuadra(L.latLngBounds([c,...a.map(x=>[x[0].lat,x[0].lon])]).pad(.05),{maxZoom:12})},()=>{b.disabled=false;tabla();$('rt').innerHTML='No se ha podido leer tu posición.<br>Busca tu pueblo.'},{timeout:12000})};
+// La posición solo se guarda en memoria mientras la página está abierta; #cerca permite volver a la lista desde una ficha
+let yo=null;const punto=L.circleMarker([0,0],{radius:9,color:'#FBF8F0',weight:3,fillColor:'#1F5FBF',fillOpacity:1}).bindTooltip('Tu posición');
+function cercaDeMi(){ const a=cerca(...yo).slice(0,12);marca.clearLayers();if(nota){nota='';leyenda()}
+  abrir(`<h2 id="dt">Las más cercanas a ti</h2>${lsC(a)}<p class="fu">Tu posición es el punto azul del mapa. No sale de tu navegador.</p>`);punto.setLatLng(yo).addTo(map).bringToFront();
+  encuadra(L.latLngBounds([yo,...a.map(x=>[x[0].lat,x[0].lon])]).pad(.05),{maxZoom:12}) }
+$('gps').onclick=()=>{const b=$('gps');b.disabled=true;$('rt').textContent='Buscando tu posición…';navigator.geolocation.getCurrentPosition(p=>{b.disabled=false;tabla();yo=[p.coords.latitude,p.coords.longitude];if(location.hash=='#cerca')cercaDeMi();else location.hash='cerca'},()=>{b.disabled=false;tabla();$('rt').innerHTML='No se ha podido leer tu posición.<br>Busca tu pueblo.'},{timeout:12000})};
 
 /* ---------- gráficos ---------- */
 const tip=(e,h)=>{const t=$('tip');if(!h){t.hidden=true;return}t.innerHTML=h;t.hidden=false;const w=t.offsetWidth;t.style.left=Math.max(6,Math.min(innerWidth-w-8,e.clientX+14))+'px';t.style.top=Math.max(6,e.clientY-t.offsetHeight-12)+'px'};
@@ -607,7 +615,12 @@ $('tq').oninput=titulares;$('tm').onclick=()=>{todosT=true;titulares()};
   $('q1').innerHTML=[['Coordenadas','lat'],['Altura','h'],['Longitud de coronación','l'],['Río o toma','r'],['Capacidad','v'],['Superficie','s'],['Fotos y documentos','zz']].map(([n,k])=>[n,D.filter(d=>d[k]!=null&&d[k]!=='').length]).sort((a,b)=>b[1]-a[1]).map(([n,c])=>`<div class="hb" style="cursor:default;background:none"><span>${n}</span><span class="tr"><i style="width:${c/D.length*100}%;background:var(--agua2)"></i></span><span>${c}<small style="font-weight:400;color:var(--mute)">/${D.length}</small></span></div>`).join('');
   const ma=D.filter(d=>d.av.length),tx={cifras:'Volumen que no encaja con su superficie y altura',municipio:'Coordenadas en otro municipio',posicion:'Dos balsas casi en el mismo punto',provincia:'Provincia equivocada'};$('q2h').textContent=`${ma.length} registros con algo que revisar`;
   $('q2').innerHTML=Object.entries(tx).map(([k,t])=>{const l=ma.filter(d=>d.av.some(a=>a[0]==k));return l.length?`<p style="border-top:1px solid var(--line);padding-top:10px"><strong>${t} (${l.length}).</strong> ${l.map(d=>aB(d)).join(' · ')}</p>`:''}).join('');
-  if(O.length)obras();if(B.filas.length)plan();
+  // Si falta un archivo secundario, se dice en su apartado en vez de dejarlo vacío
+  const falta=t=>`<div class="av"><strong>No se han podido cargar ${t}.</strong> Recarga la página; si sigue igual, inténtalo más tarde.</div>`,sinT=i=>{$(i).closest('table').hidden=true};
+  if(O.length)obras();else{$('op').innerHTML=falta('las obras');sinT('ol')}
+  if(B.filas.length)plan();else{$('gk').innerHTML=falta('las solicitudes del Plan de Balsas');$('gv').hidden=true;sinT('gl');$('gl').closest('table').insertAdjacentHTML('beforebegin',falta('las solicitudes'));$('gm').hidden=true;$('gq').closest('.fil').hidden=true}
+  if(!O.length||!B.filas.length)$('go').innerHTML=`<li>${falta('estas fichas')}</li>`;
+  if(!O.length&&B.filas.length){$('gk').lastElementChild.remove();$('gl').closest('table').insertAdjacentHTML('beforebegin',falta('las fichas de obra: la columna «Obra» sale vacía'))}
   lee();pinta();tabla();disp();if(consulta()&&vis.length<D.length)centra();ruta();
 }catch(e){console.error(e);$('rt').textContent='No se han podido cargar los datos. Recarga la página; si sigue igual, inténtalo más tarde.'} })();
 }
