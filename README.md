@@ -12,6 +12,7 @@ Web de las presas, balsas y azudes de regadío de Castilla y León, con los dato
 - `scripts/obras.py`: lee las fichas de obra de la Junta que tienen que ver con presas y balsas. Copia sus datos tal cual. La tabla `OBRAS` dice, a mano y según el texto de cada ficha, con qué infraestructura tiene que ver cada una.
 - `scripts/ortofotos.py`: comprueba de qué años hay foto aérea del IGN sobre cada infraestructura, para el «antes y después».
 - `scripts/plan_balsas.py`: convierte el Excel del Plan de Balsas en `data/plan-balsas.json`. Se usa a mano, solo cuando salga un listado nuevo.
+- `scripts/regadio.py`: copia de Concentra CyL las hectáreas de regadío de cada municipio y comprueba que tengan la forma esperada.
 - `scripts/csp.py`: añade la política de seguridad al publicar.
 - `404.html`: página para direcciones que no existen.
 - `lib/`: Leaflet 1.9.4 (licencia BSD-2). `fonts/`: Fraunces y Source Sans 3 (licencia OFL).
@@ -36,6 +37,7 @@ La web lleva `<meta name="robots" content="noindex">`: pide a Google y a los dem
 | Balsas para el ganado y los incendios | [Listado de priorización del Plan de Balsas](https://comunicacion.jcyl.es/web/jcyl/binarios/475/791/LISTADO%20PRIORIZACI%C3%93N%20PLAN%20BALSAS.xlsx?blobheader=application%2Fvnd.openxmlformats-officedocument.spreadsheetml.sheet&blobheadername1=Cache-Control&blobheadername2=Expires&blobheadername3=Site&blobheadervalue1=no-store%2Cno-cache%2Cmust-revalidate&blobheadervalue2=0&blobheadervalue3=Portal_SalaPrensa&blobnocache=true) (Excel de la Junta, mayo de 2024) y [página del plan](https://agriculturaganaderia.jcyl.es/web/es/desarrollo-rural/plan-balsas.html) |
 | Fotos aéreas | [PNOA](https://pnoa.ign.es/), Instituto Geográfico Nacional (CC BY 4.0) |
 | Límites municipales y Nomenclátor | Instituto Geográfico Nacional (CC BY 4.0) |
+| Regadío de cada municipio | [Superficies de cultivos municipales](https://analisis.datosabiertos.jcyl.es/explore/dataset/superficies-de-cultivos-municipales/), Junta de Castilla y León (CC BY 4.0) |
 | Agua por hectárea | [Plan Hidrológico del Duero](https://www.miteco.gob.es/content/dam/miteco/es/agua/temas/planificacion-hidrologica/normativa_ph_duero_tcm30-552973.pdf), apéndice 7.5 |
 
 ## Puesta en marcha (una vez)
