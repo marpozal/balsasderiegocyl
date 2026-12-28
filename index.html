@@ -120,6 +120,7 @@ td a{font-weight:600}.pt{display:inline-block;width:10px;height:10px;border-radi
 .fa{display:grid;grid-template-columns:1fr 1fr;gap:12px 20px;margin-top:14px}.fa small{display:block;font-size:13px;color:var(--mute)}.fa b{font:600 23px/1.2 Fraunces,serif}
 dl{display:grid;grid-template-columns:120px minmax(0,1fr);gap:6px 12px;margin:0;font-size:15px}dt{color:var(--mute)}dd{margin:0}
 .av{background:#F3E1C4;border-radius:6px;padding:12px 14px;margin:12px 0;font-size:15px}.esq{width:100%;height:auto;background:#E4EAE4;border-radius:6px;margin-top:14px;display:block}.esq text{font:600 13px "Source Sans 3",sans-serif;fill:var(--ink)}
+.rg{display:flex;align-items:flex-end;gap:3px;height:92px;margin:12px 0 0;border-bottom:1px solid var(--line)}.rg i{flex:1;background:var(--agua2);min-height:1px;border-radius:2px 2px 0 0}.rg i:last-child{background:var(--agua)}.rg i:hover{background:var(--amber)}.rg i.nd{background:repeating-linear-gradient(45deg,var(--soft) 0 3px,transparent 3px 6px)}.rgx{display:flex;justify-content:space-between}
 .ls{list-style:none;padding:0;margin:0}.ls li{border-top:1px solid var(--soft);padding:9px 0;display:flex;justify-content:space-between;gap:12px}.ls small{color:var(--mute);flex:none}
 .ob{border-top:1px solid var(--soft);padding:10px 0}.ob p{margin:3px 0 4px}
 .ad{position:relative;aspect-ratio:4/3;overflow:hidden;border-radius:6px;background:#DCE4DE;margin:8px 0;touch-action:pan-y;cursor:ew-resize;user-select:none;-webkit-user-select:none}.ad img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}.ad img+img{clip-path:inset(0 0 0 var(--c))}
@@ -176,6 +177,7 @@ dl{display:grid;grid-template-columns:120px minmax(0,1fr);gap:6px 12px;margin:0;
   </div>
   <p id="cm" style="margin-top:26px;max-width:80ch"></p>
   <p class="fu" style="margin-top:14px">Fuente: capacidades y municipios del <a href="https://analisis.datosabiertos.jcyl.es/explore/dataset/datospresas/">inventario de la Junta</a>. Las sumas y los porcentajes los calcula esta web.</p>
+  <h2 style="margin-top:40px">Cuánto regadío hay en Castilla y León</h2><div id="creg"><p>Cargando…</p></div>
 </div></section>
 <section class="v" id="v-umbral" hidden><div class="wrap sec">
   <nav class="sub" aria-label="Secciones de este apartado"><a href="#cifras">Capacidad</a><a href="#umbral" aria-current="page">Umbral de seguridad</a></nav>
@@ -233,6 +235,7 @@ dl{display:grid;grid-template-columns:120px minmax(0,1fr);gap:6px 12px;margin:0;
     <tr><td>Zonas regables del mapa</td><td data-l="Fuente"><a href="https://idecyl.jcyl.es/geonetwork/srv/api/records/SPAGOBCYLAYGDTSLCRZR">Riego CyL: zonas regables</a>, ITACyL</td><td data-l="Fecha">Revisión del 11/04/2023</td><td data-l="Uso">Libre, citando a la Junta</td></tr>
     <tr><td>Umbral de 5 m o 100.000 m³</td><td data-l="Fuente"><a href="https://www.boe.es/buscar/act.php?id=BOE-A-2025-11202">Orden TED/572/2025</a>, que crea el Registro de Seguridad de Presas y Embalses (BOE)</td><td data-l="Fecha">26 de mayo de 2025</td><td data-l="Uso">Norma pública</td></tr>
     <tr><td>Agua por hectárea para calcular cuánto regaría una balsa llena</td><td data-l="Fuente"><a href="https://www.miteco.gob.es/content/dam/miteco/es/agua/temas/planificacion-hidrologica/normativa_ph_duero_tcm30-552973.pdf">Plan Hidrológico del Duero</a>, apéndice 7.5 (Real Decreto 35/2023)</td><td data-l="Fecha">2022-2027</td><td data-l="Uso">Norma pública</td></tr>
+    <tr><td>Hectáreas de regadío de cada municipio</td><td data-l="Fuente"><a href="https://analisis.datosabiertos.jcyl.es/explore/dataset/superficies-de-cultivos-municipales/">Superficies de cultivos municipales</a>, Junta de Castilla y León</td><td data-l="Fecha">Años 2010 a 2022</td><td data-l="Uso">CC BY 4.0</td></tr>
     <tr><td>Concentraciones parcelarias</td><td data-l="Fuente"><a href="https://marpozal.github.io/concentracyl/">Concentra CyL</a>, con datos abiertos de la Junta</td><td data-l="Fecha" id="f4"></td><td data-l="Uso">CC BY 4.0</td></tr>
   </tbody></table>
   <h3 style="margin-top:32px">Qué calcula esta web</h3>
@@ -307,7 +310,7 @@ const fe=s=>s?s.split('-').reverse().join('/'):'';
 /* ---------- vistas: solo se ve una cada vez ---------- */
 const VIS={mapa:'',cifras:'Cifras',umbral:'Umbral de seguridad',obras:'Obras de la Junta',ganado:'Balsas ganaderas',solicitudes:'Solicitudes del Plan de Balsas',titulares:'Titulares',fuentes:'De dónde sale cada dato',calidad:'Calidad del dato',metodologia:'Lo que esta web no sabe'},PEST={umbral:'cifras',solicitudes:'ganado',calidad:'fuentes',metodologia:'fuentes'};
 let vista='mapa',modo='mapa';
-function muestra(v){ vista=v;document.body.dataset.v=v;for(const k in VIS)$('v-'+k).hidden=k!=v;
+function muestra(v){ vista=v;if(v=='cifras'&&D.length)contexto();document.body.dataset.v=v;for(const k in VIS)$('v-'+k).hidden=k!=v;
   document.querySelectorAll('.tabs a').forEach(a=>{if(a.hash=='#'+(PEST[v]||v)){a.setAttribute('aria-current','page');a.scrollIntoView({block:'nearest',inline:'center'})}else a.removeAttribute('aria-current')});
   document.title=(VIS[v]?VIS[v]+' · ':'')+'Balsas de Riego CyL';scrollTo(0,0) }
 const ve=v=>{if(location.hash=='#'+v)ruta();else location.hash=v};
@@ -459,6 +462,25 @@ function esquema(d){ if(!d.h)return'';const H=170,s=128/Math.max(d.h,7),h=d.h*s,
 const cerca=(la,lo,no)=>D.filter(d=>d!==no).map(d=>[d,km(la,lo,d.lat,d.lon)]).sort((a,b)=>a[1]-b[1]);
 const lsC=a=>`<ul class="ls">${a.map(([d,k])=>`<li>${aB(d)}<small>${nf(k,1)} km</small></li>`).join('')}</ul>`;
 function conc(m,n){ const z=Z[m]||[];return z.length?`<h3>Concentraciones parcelarias en ${esc(n)}</h3><ul class="ls">${z.slice(0,6).map(q=>`<li><a href="${CC}#zona-${esc(q[0])}">${esc(q[1])}</a></li>`).join('')}</ul><p style="margin-top:6px"><a href="${CC}#lugar-m${esc(m)}">${z.length>6?`Ver las ${z.length}`:'Ver el municipio'} en Concentra CyL</a></p>${fu('Fuente: Concentra CyL, con datos abiertos de la Junta. Coinciden en municipio; no implica que esta infraestructura riegue esas zonas.')}`:'' }
+// Regadío de cada municipio: data/regadio.json, la misma copia que usa Concentra CyL
+const REGF='https://analisis.datosabiertos.jcyl.es/explore/dataset/superficies-de-cultivos-municipales/';
+let R=null,rP=null;const regadio=()=>rP||=fetch('data/regadio.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>R=d).catch(()=>rP=null);
+const haR=i=>R.municipios[i]?.[0].at(-1)||0;
+function regHtml(id,n){ const m=R&&R.municipios[id];if(!m)return'';
+  const[s,rep,cu]=m,A=R.anios,u=A.length-1,mx=Math.max(...s,1),p=s.findIndex(v=>v!=null),pie=fu(`Dato oficial de todo el término, se riegue o no con las infraestructuras del inventario: <a href="${REGF}">superficies de cultivos municipales</a>, Junta de Castilla y León. El último año publicado es ${A[u]}.`);
+  if(!s.some(v=>v))return`<h3>Regadío en el municipio</h3><p>La Junta no registra regadío en ${esc(n)} entre ${A[0]} y ${A[u]}.</p>${pie}`;
+  // Un salto brusco de un año a otro suele venir de cómo se hizo la estadística, no del campo
+  const sa=A.filter((a,i)=>{const v=s[i],w=s[i-1];return i&&v!=null&&w!=null&&Math.abs(v-w)>=100&&Math.abs(v-w)>=.4*Math.max(v,w)}),pa=[[rep[0],'tierras de cultivo'],[rep[1],'prados'],[rep[2],'arbolado'],[rep[3],'otras superficies']].filter(x=>x[0]);
+  return`<h3>Regadío en el municipio</h3><p><strong class="num">${nf(s[u],0)} ha</strong> en ${A[u]}${cu&&rep[0]?`. Se riega el ${nf(rep[0]/cu*100,rep[0]/cu<.1?1:0)} % de sus tierras de cultivo`:''}.${!sa.length&&s[p]!=s[u]?` En ${A[p]} eran ${nf(s[p],0)} ha.`:''}</p>
+  <div class="rg" role="img" aria-label="Hectáreas de regadío de ${esc(n)} por año, de ${A[0]} a ${A[u]}. La tabla de debajo las detalla.">${s.map((v,i)=>`<i${v==null?' class="nd"':''} style="height:${v==null?100:v/mx*100}%" title="${A[i]}: ${v==null?'sin dato':nf(v,0)+' ha'}"></i>`).join('')}</div><div class="rgx mute"><span>${A[0]}</span><span>${A[u]}</span></div>
+  ${sa.length?`<p class="fu"><strong>Ojo:</strong> la cifra da un salto brusco en ${sa.length>1?sa.slice(0,-1).join(', ')+' y '+sa.at(-1):sa[0]}. Puede deberse a una revisión de la estadística y no a un cambio real.</p>`:''}${pa.length>1?`<p class="fu">En ${A[u]}: ${pa.map(([v,t])=>nf(v,0)+' ha de '+t).join(', ')}.</p>`:''}
+  <details class="noimp"><summary>Ver las cifras de cada año</summary><ul class="ls num">${s.map((v,i)=>`<li>${A[i]}<small>${v==null?'Sin dato':nf(v,0)+' ha'}</small></li>`).join('')}</ul></details>${pie}` }
+// En «Cifras»: qué parte del regadío queda en los municipios que riega el inventario
+function contexto(){ regadio().then(()=>{ if(!R){$('creg').innerHTML='<p>No se han podido cargar los datos de regadío. Recarga la página.</p>';return}
+  const ri=new Set(D.flatMap(riega)),u=R.anios.at(-1),t=Object.keys(R.municipios).reduce((a,i)=>a+haR(i),0),q=[...ri].reduce((a,i)=>a+haR(i),0),pc=Math.round(q/t*100);
+  const top=Object.keys(R.municipios).sort((a,b)=>haR(b)-haR(a)).slice(0,10),mx=haR(top[0]);
+  $('creg').innerHTML=`<div class="g2"><div><p><strong>Castilla y León tenía ${nf(t,0)} hectáreas de regadío en ${u}.</strong> Los ${ri.size} municipios que riegan las infraestructuras de este inventario suman ${nf(q,0)}, el ${pc} %. Es un máximo: parte de esas hectáreas puede regarse con otras aguas.</p><p>El inventario no recoge los grandes embalses del Estado, ni lo que se riega con pozos o con tomas directas de los ríos.</p></div>
+  <div><h3>Los municipios con más regadío</h3><p class="mute">Hectáreas en ${u}. Pulsa uno para abrir su ficha.</p><div class="num">${top.map(i=>`<a class="hb" href="#m-${i}" style="text-decoration:none"><span>${esc(mun(i))}</span><span class="tr"><i style="width:${haR(i)/mx*100}%;background:var(--agua2)"></i></span><span>${nf(haR(i),0)}</span></a>`).join('')}</div></div></div>${fu(`Dato oficial: <a href="${REGF}">superficies de cultivos municipales</a>, Junta de Castilla y León. La comparación la calcula esta web.`)}` }) }
 // Los datos de cada obra se muestran como están en su ficha oficial
 const uni=t=>t.replace(/\bHa\b/g,'ha').replace(/\bKM\b|\bKm\b/g,'km').replace(/(\d)%/g,'$1 %').replace('ha- ','ha, '),baj=t=>t.charAt(0).toUpperCase()+t.slice(1).toLowerCase();
 const datO=o=>[['Presupuesto de adjudicación',o.pr],['Presupuesto de licitación',o.li],['Capacidad de la balsa',o.vo&&nf(o.vo,0)+' m³'],['Hectáreas afectadas',uni(o.ha)],['Caminos o tuberías',uni(o.km)],['Proyecto aprobado',o.ap],['Inicio',o.ini],['Plazo',baj(o.pl)],['Lugar',o.lu],['Expediente',o.ex]].filter(x=>x[1]).map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('');
@@ -515,7 +537,9 @@ function pMun(id){ const m=MU.get(id);if(!m)return;const[la,lo]=cen(id),d=D.filt
   <div class="chips noimp"><button class="btn" data-mm="${id}">Ver el término en el mapa</button></div>
   ${ob.length?`<h3>Obras de la Junta</h3>${ob.map(cobra).join('')}`:''}
   ${pi.length||be.length?`<h3>Balsa para el ganado y los incendios</h3>${pi.map(x=>`<p>Solicitud admitida en el Plan de Balsas, en el puesto ${x[0]} de ${B.filas.length}.${x[2].length?` También se beneficiarían ${x[2].map(i=>`<a href="#m-${i}">${esc(mun(i))}</a>`).join(', ')}.`:''}</p>`).join('')}${be.map(x=>`<p>Se beneficiaría de la que pide <a href="#m-${x[1]}">${esc(mun(x[1]))}</a>, en el puesto ${x[0]} de ${B.filas.length}.</p>`).join('')}${fu(`Dato oficial: <a href="${esc($('lpb').href)}">listado de priorización del Plan de Balsas (Excel)</a>, Junta de Castilla y León, mayo de 2024.`)}`:''}
+  <div id="mreg"></div>
   <h3>Las más cercanas</h3>${lsC(o)}${fu('Distancia en línea recta desde el centro del término, calculada por esta web.')}${conc(id,m[1])}`);
+  const hs=location.hash;regadio().then(()=>{const e=$('mreg');if(e&&location.hash==hs)e.innerHTML=regHtml(id,m[1])});
   $('her').href=CC+'#lugar-m'+id;if(fija()&&modo=='mapa')resalta([id],null,`En azul, el término de ${m[1]}.`).catch(()=>{}) }
 $('dw').onclick=e=>{const b=e.target.closest('button,a');if(!b)return;const s=b.dataset;
   if(b.classList.contains('x'))cerrar();else if(s.co){const si=!sel.has(s.co);if(elige(s.co,si))b.textContent=si?'Quitar de comparar':'Comparar';else avisa(b,'Ya hay tres');tabla()}
@@ -610,7 +634,7 @@ $('tq').oninput=titulares;$('tm').onclick=()=>{todosT=true;titulares()};
   const ri=new Set(D.flatMap(riega)),fr=new Set(D.flatMap(d=>riega(d).filter(i=>i!=d.m))),pr1=new Set(D.map(d=>d.m));
   $('cm').innerHTML=`<strong>${ri.size} municipios riegan con estas infraestructuras.</strong> A ${fr.size} les llega el agua desde una situada en otro término, y ${[...fr].filter(i=>!pr1.has(i)).length} de ellos no tienen ninguna en el suyo. Busca un pueblo en <a href="#mapa">el mapa</a> para ver de cuál riega.`;
   $('c1').innerHTML=big.slice(0,12).map(d=>`<button class="hb" data-i="${d.id}"><span>${esc(d.n)}</span><span class="tr"><i style="width:${d.v/big[0].v*100}%;background:${G[d.g][1]}"></i></span><span>${nf(d.v)}</span></button>`).join('');$('c1').onclick=e=>{const b=e.target.closest('button');if(b)location.hash='b-'+b.dataset.i};
-  $('ckey').innerHTML=Object.values(G).map(g=>`<span><i style="background:${g[1]}"></i>${g[0]}</span>`).join('');reparto();
+  $('ckey').innerHTML=Object.values(G).map(g=>`<span><i style="background:${g[1]}"></i>${g[0]}</span>`).join('');reparto();if(vista=='cifras')contexto();
   $('tp').textContent=`${T.size} titulares distintos, de los que ${[...T.values()].filter(t=>t.n.startsWith('C.R.')).length} son comunidades de regantes (C.R.). El resto son sociedades agrarias (S.A.T.), juntas vecinales o administrativas y ayuntamientos.`;titulares();
   $('q1').innerHTML=[['Coordenadas','lat'],['Altura','h'],['Longitud de coronación','l'],['Río o toma','r'],['Capacidad','v'],['Superficie','s'],['Fotos y documentos','zz']].map(([n,k])=>[n,D.filter(d=>d[k]!=null&&d[k]!=='').length]).sort((a,b)=>b[1]-a[1]).map(([n,c])=>`<div class="hb" style="cursor:default;background:none"><span>${n}</span><span class="tr"><i style="width:${c/D.length*100}%;background:var(--agua2)"></i></span><span>${c}<small style="font-weight:400;color:var(--mute)">/${D.length}</small></span></div>`).join('');
   const ma=D.filter(d=>d.av.length),tx={cifras:'Volumen que no encaja con su superficie y altura',municipio:'Coordenadas en otro municipio',posicion:'Dos balsas casi en el mismo punto',provincia:'Provincia equivocada'};$('q2h').textContent=`${ma.length} registros con algo que revisar`;
